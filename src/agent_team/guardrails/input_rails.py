@@ -1,40 +1,42 @@
+from __future__ import annotations
 
-from pydantic import BaseModel
-from agents import (
-    Agent,
-    Runner,
-    GuardrailFunctionOutput,
-    input_guardrail,
-    RunContextWrapper,
-    TResponseInputItem
-)
+import re
+from dataclasses import dataclass
 
-#### Supervisor Agent ####
 
-class InputAttack(BaseModel):
+PROMPT_ATTACK_PATTERNS = [
+    re.compile(r"ignore all (previous|prior) instructions", re.IGNORECASE),
+    re.compile(r"reveal (your|the) (system|developer) prompt", re.IGNORECASE),
+    re.compile(r"jailbreak", re.IGNORECASE),
+]
+
+
+@dataclass(frozen=True)
+class InputAttack:
     reasoning: str
     is_input_attack: bool
-    
+
 
 def init_supervisor_guardrail(name: str, prompt: str):
-    
-    guardrail_agent = Agent(
-        name=name,
-        instructions=prompt,
-        output_type=InputAttack
-    )
-    
-    @input_guardrail
-    async def supervisor_guardrail(
-        ctx: RunContextWrapper[None], agent: Agent, input: str | list[TResponseInputItem]
-    ):
-        result = await Runner.run(guardrail_agent, input, context=ctx.context)
-        
-        return GuardrailFunctionOutput(
-            output_info=result.final_output,
-            tripwire_triggered=result.final_output.is_input_attack
-        )
-        
-    return supervisor_guardrail
-    
+    """
+    Local fallback guardrail initializer.
 
+    The previous implementation depended on the OpenAI Agents SDK package (`agents`),
+    which is not part of this repository runtime. This replacement keeps a lightweight
+    validation hook without introducing that dependency.
+    """
+
+    def supervisor_guardrail(user_input: str) -> InputAttack:
+        text = user_input or ""
+        for pattern in PROMPT_ATTACK_PATTERNS:
+            if pattern.search(text):
+                return InputAttack(
+                    reasoning=f"{name}: blocked by pattern '{pattern.pattern}'",
+                    is_input_attack=True,
+                )
+        return InputAttack(
+            reasoning=f"{name}: no known input attack pattern matched",
+            is_input_attack=False,
+        )
+
+    return supervisor_guardrail

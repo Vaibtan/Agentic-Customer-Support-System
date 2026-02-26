@@ -1,6 +1,5 @@
 from typing import List
-from typing import Optional
-from datetime import datetime
+from datetime import UTC, datetime
 from sqlalchemy import ForeignKey
 from sqlalchemy import String, DateTime
 from sqlalchemy.orm import DeclarativeBase
@@ -18,7 +17,7 @@ class Document(Base):
     __tablename__ = "t_docs"
     id: Mapped[int] = mapped_column(primary_key=True)
     doc_name: Mapped[str] = mapped_column(String(256))
-    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.now())
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(tz=UTC))
     
     chunks: Mapped[List["DocumentChunk"]] = relationship("DocumentChunk", back_populates="document", cascade="all, delete-orphan")
     
@@ -34,6 +33,6 @@ class DocumentChunk(Base):
     
     chunk: Mapped[dict] = mapped_column(JSONB)
     embedding: Mapped[List[float]] = mapped_column(Vector(1536))
-    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.now())
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(tz=UTC))
         
     

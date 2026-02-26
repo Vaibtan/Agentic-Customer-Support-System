@@ -1,31 +1,60 @@
-import os
+from __future__ import annotations
+
 import logging
-from logging.handlers import TimedRotatingFileHandler
-from datetime import datetime
+import os
+import sys
+from typing import Final
 
-# Ensure logs directory exists
-logs_dir = os.path.join(os.getcwd(), "logs")
-os.makedirs(logs_dir, exist_ok=True)
+import structlog
 
-# Define log file path
-LOG_FILE = f"{datetime.now().strftime('%d_%m_%Y')}.log"
-LOG_FILE_PATH = os.path.join(logs_dir, LOG_FILE)
 
-# Create a rotating file handler to manage log rotation
-file_handler = TimedRotatingFileHandler(LOG_FILE_PATH, when="midnight", interval=1, backupCount=7)
-file_handler.setFormatter(logging.Formatter("[ %(asctime)s ] %(levelname)s %(module)s:%(lineno)d - %(message)s"))
-file_handler.setLevel(logging.INFO)
+_DEFAULT_LOG_LEVEL: Final[str] = "INFO"
+_CONFIGURED = False
 
-# Create a console handler to print logs to console
-console_handler = logging.StreamHandler()
-console_handler.setFormatter(logging.Formatter("[ %(asctime)s ] %(levelname)s %(module)s:%(lineno)d - %(message)s"))
-console_handler.setLevel(logging.INFO)
 
-# Set up logging
-logging.basicConfig(level=os.getenv("LOG_LEVEL", "INFO"), handlers=[file_handler, console_handler])
+def configure_logging() -> None:
+    global _CONFIGURED
+    if _CONFIGURED:
+        return
 
-# Export logger
-logger = logging.getLogger(__name__)
+    log_level_name = os.getenv("LOG_LEVEL", _DEFAULT_LOG_LEVEL).upper()
+    log_level = getattr(logging, log_level_name, logging.INFO)
 
-if __name__=="__main__":
-    logger.info("Logger Setup")
+    shared_processors = [
+        structlog.contextvars.merge_contextvars,
+        structlog.stdlib.add_log_level,
+        structlog.processors.TimeStamper(fmt="iso", utc=True),
+        structlog.processors.StackInfoRenderer(),
+        structlog.processors.format_exc_info,
+    ]
+
+    formatter = structlog.stdlib.ProcessorFormatter(
+        foreign_pre_chain=shared_processors,
+        processor=structlog.processors.JSONRenderer(),
+    )
+    handler = logging.StreamHandler(sys.stdout)
+    handler.setFormatter(formatter)
+
+    root_logger = logging.getLogger()
+    root_logger.handlers = [handler]
+    root_logger.setLevel(log_level)
+
+    structlog.configure(
+        processors=[
+            *shared_processors,
+            structlog.stdlib.ProcessorFormatter.wrap_for_formatter,
+        ],
+        logger_factory=structlog.stdlib.LoggerFactory(),
+        wrapper_class=structlog.stdlib.BoundLogger,
+        cache_logger_on_first_use=True,
+    )
+    _CONFIGURED = True
+
+
+configure_logging()
+logger = structlog.stdlib.get_logger("agentic_customer_support")
+
+
+def get_logger(name: str) -> structlog.stdlib.BoundLogger:
+    return structlog.stdlib.get_logger(name)
+

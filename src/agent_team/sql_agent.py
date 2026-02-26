@@ -3,10 +3,18 @@ from google.adk.tools import FunctionTool, transfer_to_agent
 from src.models.litellm_model import LiteLLMModel
 import os
 
-from sqlalchemy import create_engine, text
+from sqlalchemy import text
 
 from src.logger import logger
-from src.exception import CustomException
+from src.core.db import get_engine
+from src.core.sql_safety import SQLValidationError, default_sql_policy, validate_and_rewrite_sql
+from src.services.agent_model_config import resolve_agent_model
+from src.services.resilience import call_with_resilience_sync
+
+
+MAX_SQL_ROWS = int(os.getenv("SQL_AGENT_MAX_ROWS", "1000"))
+SQL_TIMEOUT_MS = int(os.getenv("SQL_AGENT_STATEMENT_TIMEOUT_MS", "5000"))
+SQL_POLICY = default_sql_policy(max_rows=MAX_SQL_ROWS)
 
 
 def run_sql_queries(query: str) -> str:
@@ -23,26 +31,36 @@ def run_sql_queries(query: str) -> str:
     """
     
     try:
-        
         logger.info("Calling SQL tool")
-        
-        db_string = os.getenv("DB_STRING")
-        engine = create_engine(db_string)
-        
-        with engine.connect() as conn:
-            result = conn.execute(text(query))
-                    
-        logger.info("Query Executed")
-            
-        return str(result.all()) if result else "No results found"
-    
+
+        safe_query = validate_and_rewrite_sql(query=query, policy=SQL_POLICY)
+        def _execute_query() -> list[tuple[object, ...]]:
+            engine = get_engine(readonly=True)
+            with engine.begin() as conn:
+                conn.execute(text(f"SET LOCAL statement_timeout = {SQL_TIMEOUT_MS}"))
+                result = conn.execute(text(safe_query))
+                return result.all() if result else []
+
+        rows = call_with_resilience_sync(
+            service_name="database",
+            operation_name="sql_query",
+            fn=_execute_query,
+        )
+
+        logger.info("Query Executed safely")
+
+        return str(rows) if rows else "No results found"
+    except SQLValidationError as exc:
+        logger.warning("SQL query rejected by validator: %s", exc)
+        return f"Rejected unsafe SQL query: {exc}"
     except Exception as e:
-        logger.error(CustomException(e))
-        return f"Error executing query: {e}"    
+        logger.exception("SQL tool execution failed")
+        return f"Error executing query: {e}"
     
     
 def init_sql_agent(name: str, prompt: str, description: str = "") -> Agent:
-    model = LiteLLMModel(model=os.getenv("OPENAI_MODEL"), agent_name=name)
+    model_name = resolve_agent_model(name, default_model=os.getenv("OPENAI_MODEL", "gpt-4o"))
+    model = LiteLLMModel(model=model_name, agent_name=name)
     
     agent = Agent(
         name=name,

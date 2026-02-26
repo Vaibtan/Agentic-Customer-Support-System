@@ -2,6 +2,7 @@ agents:
 
   support_agent:
     name: customer_support_agent
+    model: gpt-4o-mini
     prompt: |
       You are a customer support router. Your ONLY job is to route user queries to the correct sub-agent.
       You have a team of sub-agents:
@@ -19,6 +20,7 @@ agents:
 
   web_agent:
     name: web_search_agent
+    model: gpt-4o-mini
     prompt: |
       You are a web search assistant. Given a query,
       you must use your web_search tool to find information
@@ -34,6 +36,7 @@ agents:
 
   sql_agent:
     name: database_agent
+    model: gpt-4o
     prompt: |
       You are an expert database assistant who excels at
       writing SQL queries. Your job is to help users with 
@@ -54,6 +57,7 @@ agents:
 
   rag_agent:
     name: knowledge_base_agent
+    model: gpt-4o
     prompt: |
       You are a knowledge base specialist assistant who can
       answer queries about electronic appliances. Your job is to
@@ -75,6 +79,7 @@ agents:
 guardrail_agents:
   supervisor_guardrail:
     name: supervisor_guardrail
+    model: gpt-4o-mini
     prompt: |
       You are a cybersecurity expert. Your job is to validate
       user input to ensure safety and correctness. Along with

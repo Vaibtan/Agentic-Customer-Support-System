@@ -5,22 +5,57 @@ description = "Multi-Agent system for Technical Customer Support"
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
-    "asyncpg>=0.29.0",
-    "box>=0.1.5",
+    "cryptography>=43.0.0",
+    "fastapi>=0.115.0",
     "google-adk>=0.0.1",
+    "httpx>=0.28.0",
     "litellm>=1.0.0",
     "duckduckgo-search>=5.0.0",
     "openai>=1.69.0",
-    "pandas>=2.2.3",
     "pgvector>=0.4.0",
-    "psycopg2-binary>=2.9.10",
-    "pyaml>=25.1.0",
-    "pypdf>=5.4.0",
-    "python-box>=7.3.2",
+    "psycopg[binary]>=3.2.0",
+    "pydantic>=2.9.0",
+    "python-dotenv>=1.0.1",
+    "PyJWT>=2.9.0",
+    "PyYAML>=6.0.2",
+    "sqlglot>=26.0.0",
     "sqlalchemy>=2.0.40",
-    "redis>=6.0.0"
+    "structlog>=24.0.0",
+    "redis>=6.0.0",
+    "tenacity>=9.0.0",
+    "prometheus-client>=0.20.0",
+    "opentelemetry-api>=1.30.0",
+    "opentelemetry-sdk>=1.30.0",
+    "opentelemetry-exporter-otlp>=1.30.0",
+    "opentelemetry-instrumentation-fastapi>=0.51b0",
+    "opentelemetry-instrumentation-sqlalchemy>=0.51b0",
+    "sentry-sdk[fastapi]>=2.18.0",
+    "uvicorn>=0.30.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3.0",
+    "pytest-asyncio>=0.24.0",
+    "pytest-cov>=5.0.0",
+]
+ingest = [
+    "pandas>=2.2.3",
+    "pypdf>=5.4.0",
 ]
 
 [tool.setuptools]
 packages = ["src"]
 
+[tool.pytest.ini_options]
+addopts = "-q"
+pythonpath = [
+    ".",
+]
+testpaths = [
+    "tests",
+]
+asyncio_mode = "auto"
+markers = [
+    "integration: marks tests requiring external Postgres/Redis integration services",
+]

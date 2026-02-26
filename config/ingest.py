@@ -1,28 +1,26 @@
 """ Ingestion of data into the Database: Tables in Postgres, Text, Embeddings in pgvector """
 
 import os
+from pathlib import Path
 import openai
 import pandas as pd
 import typing as T
 import asyncio
 from pypdf import PdfReader
-from datetime import datetime
+from datetime import UTC, datetime
 
 from sqlalchemy import create_engine, text
 from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession
 from sqlalchemy.orm import sessionmaker
 
-from schemas import (
-    Document, DocumentChunk, Base
-)
+try:
+    from config.schemas import Document, DocumentChunk, Base
+except ImportError:  # pragma: no cover - script execution fallback
+    from schemas import Document, DocumentChunk, Base
 
 import logging
 
-console_handler = logging.StreamHandler()
-console_handler.setFormatter(logging.Formatter("[ %(asctime)s ] %(levelname)s %(module)s:%(lineno)d - %(message)s"))
-console_handler.setLevel(logging.INFO)
-
-logging.basicConfig(level=os.getenv("LOG_LEVEL", "INFO"), handlers=[console_handler])
+LOGGER = logging.getLogger("config.ingest")
 
 
 def ingest_sql_database(filepath: str, table_name: str, db_conn: str):
@@ -30,7 +28,7 @@ def ingest_sql_database(filepath: str, table_name: str, db_conn: str):
     try:
         engine = create_engine(db_conn)
         df = pd.read_csv(filepath)
-        df.to_sql(table_name, engine, if_exists='replace', index=False)
+        df.to_sql(table_name, engine, if_exists="append", index=False)
 
         print(f"Data successfully loaded into '{table_name}' table.")
 
@@ -76,7 +74,7 @@ class RAGIngestion:
     def read_pdf(self, file_path: str) -> T.Optional[str]:
         
         try:
-            logging.info(f"Reading file: {file_path.split('/')[-1]}")
+            logging.info(f"Reading file: {Path(file_path).name}")
             reader = PdfReader(file_path)
             text = ""
             
@@ -89,13 +87,15 @@ class RAGIngestion:
                     
             return text
         
-        except:
+        except Exception:
             logging.error(f"Error Reading pdf {file_path}", exc_info=True)
             return None
     
     def split_text(self, text: str) -> T.List[str]:
         
         try:
+            if self.chunk_overlap >= self.chunk_size:
+                raise ValueError("chunk_overlap must be smaller than chunk_size")
             chunks = []
             start = 0
             end = 0
@@ -110,7 +110,7 @@ class RAGIngestion:
             logging.info(f"chunks created: {len(chunks)}")
             return chunks
         
-        except:
+        except Exception:
             logging.error("Error splitting text", exc_info=True)
             return []
 
@@ -141,7 +141,7 @@ class RAGIngestion:
             
             return all_embeddings
     
-        except:
+        except Exception:
             logging.error("Error generating embeddings", exc_info=True)
             return []
     
@@ -175,14 +175,14 @@ class RAGIngestion:
                         "file": file_path
                     },
                     "embedding": embedding,
-                    "created_at": datetime.now()
+                    "created_at": datetime.now(tz=UTC)
                 }
                 
                 chunks.append(DocumentChunk(**chunk_obj))
                 
             return chunks
         
-        except: 
+        except Exception:
             logging.error("Error in doc processing pipeline", exc_info=True)
             return []
         
@@ -200,7 +200,7 @@ class RAGIngestion:
             
             docs = []
             doc_chunks = []
-            timestamp = datetime.now()
+            timestamp = datetime.now(tz=UTC)
             
             pdf_files = [f for f in os.listdir(self.dir_path) if f.endswith('.pdf')]
             
@@ -240,7 +240,7 @@ class RAGIngestion:
             logging.info(f"Session Committed. Upserted {len(docs)} documents and {len(doc_chunks)} chunks")
             return True
                 
-        except:
+        except Exception:
             logging.error("Error upserting documents", exc_info=True)
             return False
     
@@ -251,6 +251,10 @@ class RAGIngestion:
             
  
 if __name__=="__main__":
+    console_handler = logging.StreamHandler()
+    console_handler.setFormatter(logging.Formatter("[ %(asctime)s ] %(levelname)s %(module)s:%(lineno)d - %(message)s"))
+    console_handler.setLevel(logging.INFO)
+    logging.basicConfig(level=os.getenv("LOG_LEVEL", "INFO"), handlers=[console_handler])
     
     filepath = "./config/data/tickets.csv"
     table_name = "tickets"    
@@ -262,8 +266,6 @@ if __name__=="__main__":
         table_name,
         db_string
     )
-    
-    print(db_string)
     
     ingestion = RAGIngestion(
         dir_path="./config/data/manuals/",

@@ -17,6 +17,7 @@ The user has built a multi-agent customer support POC and authored an extended p
 - **Plan says:** "Add structured logging to existing FastAPI endpoints" (Section 13)
 - **Reality:** `src/api/routes.py` and `src/api/dependencies.py` are empty single-line stubs. The entire app runs as a CLI `while True` loop in `main.py`. There are **no FastAPI endpoints, no WebSocket, no SSE**
 - **Impact:** The plan's Phase A ("introduce message bus to decouple request handling") assumes an HTTP request handler exists — it does not
+- **Decision:** Deprecate/remove CLI runtime path and replace it with FastAPI + Next.js frontend/dashboard as the only supported interface
 
 ### 1.3 Vector DB Already Works (Premature Migration in Plan)
 - **Plan says:** "Replace ad-hoc RAG with a proper embeddings pipeline + Vector DB" (Phase B)
@@ -196,6 +197,7 @@ Add `embedding_model_version` column to `t_docs_chunks`:
 
 ### 3.10 Service Boundaries (Current Focus: Pipeline, Not Deployment)
 Do **not** split into many microservices yet. Use a modular monolith with process boundaries where they improve reliability:
+- **Next.js frontend process**: chat UX, dashboard UX, and BFF route handlers that call FastAPI with server-side credentials.
 - **API process**: auth, request validation, idempotency keys, run orchestration API, SSE streaming/replay.
 - **Agent worker process**: ADK runner execution, tool invocation, run-state transitions, event publishing.
 - **Ingestion worker process**: document parsing, chunking, embeddings, metadata enrichment.
@@ -236,8 +238,8 @@ The original plan's 8-12 weeks assumed an existing API layer and correct framewo
 
 **Critical files:** `sql_agent.py`, `rag_agent.py`, `utils.py`, `litellm_model.py`, `config/ingest.py`, `Dockerfile`, `docker-compose.yml`, `pyproject.toml`, `alembic.ini` (new), `alembic/` (new), `tests/conftest.py` (new)
 
-### Phase 1: API Layer, Auth, Session Persistence & Data Governance (Week 1-3)
-**Goal:** Transform CLI app into an authenticated HTTP API with persistent sessions, tenant-aware schema, and privacy-safe data storage from day one.
+### Phase 1: API Layer, Auth, Session Persistence, Data Governance & Next.js Frontend (Week 1-3)
+**Goal:** Replace the CLI execution path with an authenticated HTTP API and a Next.js frontend/dashboard, with persistent sessions, tenant-aware schema, and privacy-safe data storage from day one.
 
 1. FastAPI application factory in `src/api/app.py`
 2. Correlation middleware — generate `request_id`, bind to logging context
@@ -301,11 +303,15 @@ The original plan's 8-12 weeks assumed an existing API layer and correct framewo
         failure_reason, started_at, finished_at, created_at
    ```
 10. **Minimum data governance (do not defer to Phase 6)**:
-   - Redact-before-store: run a lightweight PII detector (regex-based for MVP: email, phone, SSN patterns) on message content before INSERT; store both `content_redacted` (for analytics/logs) and `content_encrypted` (AES-256, for authorized access only)
-   - Key management for encryption: use envelope encryption with KMS/Vault-managed master key, persist `encryption_key_id` alongside ciphertext, rotate keys on a fixed schedule (e.g., quarterly), and allow decrypt only through RBAC-protected audited endpoints
-   - Add `retention_expires_at` column on `conversations` (default: tenant config or 90 days)
-   - Background cleanup job: soft-delete conversations past retention, hard-delete after grace period
-   - `deletion_log` table: immutable record of what was deleted, when, and by which policy
+    - Redact-before-store: run a lightweight PII detector (regex-based for MVP: email, phone, SSN patterns) on message content before INSERT; store both `content_redacted` (for analytics/logs) and `content_encrypted` (AES-256, for authorized access only)
+    - Key hierarchy (explicit): KEK (master key) -> tenant DEKs -> message ciphertext. `messages.encryption_key_id` points to the DEK version used for that row
+    - Environment split: local dev uses a file-backed symmetric KEK (`LOCAL_KEK_PATH`), production uses AWS KMS CMK (Vault can be an alternate provider only if introduced intentionally)
+    - Rotation policy: rotate KEK + issue new tenant DEK versions quarterly; new writes always use the latest DEK
+    - Existing data on rotation: background re-encryption job (or lazy re-encrypt-on-read fallback) rewrites old ciphertext to the newest DEK version; track migration progress with metrics
+    - Decryption policy: decrypt only through RBAC-protected audited endpoints/services; no direct plaintext column
+    - Add `retention_expires_at` column on `conversations` (default: tenant config or 90 days)
+    - Background cleanup job: soft-delete conversations past retention, hard-delete after grace period
+    - `deletion_log` table: immutable record of what was deleted, when, and by which policy
 11. Health check endpoints (`/healthz`, `/readyz`)
 12. Wire Redis — session caching, rate limiting counters, **and SSE replay buffer** (Redis Streams for event replay on reconnect)
 13. Per-user rate limiting (Redis sliding window)
@@ -315,13 +321,28 @@ The original plan's 8-12 weeks assumed an existing API layer and correct framewo
     - Agent runs are enqueued as jobs with `run_id`; SSE endpoint reads from the job's output stream
     - Delivery semantics: worker processing is **at-least-once**, event writes are idempotent by `event_id`, and stream consumers dedupe by `(run_id, sequence)` and `event_id`
     - Retries: bounded retries with exponential backoff; poison jobs move to a dead-letter stream with failure metadata
+    - Backpressure policy: API checks `XLEN(run_jobs_stream)` before enqueue; when depth exceeds `RUN_QUEUE_HIGH_WATERMARK`, return `503 Service Unavailable` with `Retry-After`
+    - Worker pool policy: fixed `WORKER_CONCURRENCY` per process (configurable env var), consumer group lag monitored via Prometheus, scale workers/processes only when lag SLO is breached
+    - Redis memory policy: cap replay stream with `MAXLEN ~`, alert on memory/queue growth, and preserve dead-letter stream for operator inspection
     - This enables: cancellation (mark run cancelled + stop publishing), replay (re-read stream), and later webhook delivery (Phase 5 adds a consumer)
 15. **Ingestion schema enrichment for citations** (prerequisite for Phase 4 agentic RAG citations):
     - Alembic migration to extend `t_docs_chunks.chunk` JSONB to include: `page_number`, `section_title`, `chunk_start_offset`, `chunk_end_offset` in addition to existing `text` and `file`
     - Update `config/ingest.py` to extract page numbers during PDF ingestion (pypdf's `PdfReader` tracks page index — currently discarded at `ingest.py:83-88`)
     - Add `product_category`, `document_type`, `version` columns to `t_docs` (metadata filtering prerequisite for Phase 4)
+16. **Next.js frontend baseline**:
+    - Create `frontend/` Next.js (App Router + TypeScript) as the primary user interface
+    - Build `chat` flow that creates conversations, sends messages, and streams SSE events
+    - Build dashboard views for conversation list, run status, and basic operational visibility
+    - Implement reconnect behavior with `Last-Event-ID` and terminal run-state handling
+17. **Frontend-to-backend auth boundary (no browser API keys)**:
+    - Keep tenant API keys server-side only (in Next.js runtime env), never exposed to browser JavaScript
+    - Browser calls Next.js route handlers / server actions; Next.js acts as BFF to FastAPI
+    - Phase 6 later replaces API-key MVP with user auth + RBAC end-to-end
+18. **CLI deprecation policy**:
+    - `main.py` is deprecated and removed from the supported runtime path
+    - FastAPI + Next.js become the only supported runtime interfaces for development and production
 
-**Critical files:** `src/api/routes.py`, `src/api/dependencies.py`, `src/api/app.py` (new), `src/api/middleware.py` (new), `src/services/job_queue.py` (new), `main.py`, `src/logger.py`, `config/ingest.py`, `config/schemas.py`, `alembic/versions/` (new migrations)
+**Critical files:** `src/api/routes.py`, `src/api/dependencies.py`, `src/api/app.py` (new), `src/api/middleware.py` (new), `src/services/job_queue.py` (new), `src/logger.py`, `config/ingest.py`, `config/schemas.py`, `alembic/versions/` (new migrations), `frontend/package.json` (new), `frontend/src/app/chat/page.tsx` (new), `frontend/src/app/dashboard/page.tsx` (new), `frontend/src/lib/api.ts` (new), `frontend/src/lib/sse.ts` (new)
 
 ### Phase 2: Test Coverage & Observability (Week 3-5)
 **Goal:** Build meaningful test coverage (pytest bootstrapped in Phase 0) and system visibility.
@@ -335,6 +356,7 @@ The original plan's 8-12 weeks assumed an existing API layer and correct framewo
 7. Prometheus metrics (agent routing, tool latency, token usage)
 8. Sentry integration (error capture on all exception paths)
 9. Grafana dashboards (routing distribution, latency p50/p95/p99, token usage, error rate)
+10. Frontend quality gates (Next.js typecheck/lint, component tests, and Playwright happy-path for chat SSE streaming and dashboard load)
 
 ### Phase 3: LLM Gateway & Guardrails (Week 5-7)
 **Goal:** Controlled LLM access and functional input/output guardrails.
@@ -347,6 +369,18 @@ The original plan's 8-12 weeks assumed an existing API layer and correct framewo
 6. Prompt registry (`prompt_versions` table, hot-reload)
 7. PostHog integration (product events + feature flags)
 8. Circuit breakers (`tenacity` + Redis state) for LLM, DB, DuckDuckGo calls
+9. **Per-agent model routing strategy** (replace single `OPENAI_MODEL` usage):
+   - Add `model` per agent in `config/agents.yml` (or `prompt_versions` metadata) and resolve at runtime via LiteLLM Proxy
+   - Recommended defaults:
+     - `supervisor_agent`: `gpt-4o-mini` (fast, low-cost routing)
+     - `database_agent` (SQL generation/reasoning): `gpt-4o`
+     - `knowledge_base_agent.sufficiency_checker`: `gpt-4o-mini`
+     - `knowledge_base_agent.synthesis`: `gpt-4o`
+     - `guardrail_classifier`: `gpt-4o-mini`
+   - Keep `OPENAI_MODEL` only as a global fallback for local development
+10. **Budget enforcement hooks**:
+   - Per-run soft/hard token and dollar budgets enforced in the worker
+   - If soft budget is reached, skip optional steps; if hard budget is reached, stop iterative retrieval and return best-effort answer + escalation hint
 
 ### Phase 4: Agentic RAG & Agent Intelligence (Week 7-10)
 **Goal:** Transform naive single-pass RAG into a full agentic RAG system; improve answer accuracy and user context.
@@ -361,124 +395,81 @@ The original plan's 8-12 weeks assumed an existing API layer and correct framewo
 4. **4.4 Advanced optional methods (end of Week 10):** HyDE, intent classifier, memory-assisted retrieval.  
    Exit gate: only keep methods that show measurable gain on golden set.
 
-#### 4.1 Agentic RAG Architecture
+#### 4.1 Retrieval Foundation
 
-The current RAG flow is naive single-pass: `query -> embed -> vector search -> top-k chunks -> LLM answer`. Replace with a multi-step agentic RAG pipeline where the RAG agent autonomously plans, retrieves, evaluates, and iterates.
+Start by improving retrieval quality without iterative loops:
+1. **Hybrid retrieval** - BM25 keyword search (via `pg_trgm` or `tsvector`) + vector similarity, fused via RRF
+2. **Metadata filtering** - use `product_category`, `document_type`, `version` before retrieval to reduce noise
+3. **Citation data contract** - retrieval payload must include `document_id`, `page_number`, `section_title`, `chunk_id`
+4. **Chunk enrichment** - store parent section/header context alongside each chunk
+5. **Embedding model versioning** - `embedding_model_version` on `t_docs_chunks`; retriever filters by version
 
-**Agentic RAG Pipeline:**
-```
-User Query
-    |
-    v
-[1. Query Analysis & Decomposition]
-    - Classify query complexity (simple factual / multi-part / comparative / troubleshooting)
-    - Decompose complex queries into sub-queries
-    - Example: "Compare iPhone and Pixel battery troubleshooting" ->
-        Sub-query 1: "iPhone battery troubleshooting steps"
-        Sub-query 2: "Google Pixel battery troubleshooting steps"
-    |
-    v
-[2. Adaptive Retrieval Strategy Selection]
-    - Simple factual -> direct vector search
-    - Keyword-heavy (error codes, model numbers) -> BM25 keyword search
-    - Complex/multi-part -> parallel multi-query retrieval
-    - Ambiguous -> hypothetical document embedding (HyDE)
-    |
-    v
-[3. Multi-Strategy Retrieval Execution]
-    - Vector similarity search (pgvector HNSW, existing)
-    - BM25 keyword search (via pg_trgm or dedicated index)
-    - Metadata-filtered retrieval (product_category, doc_type, version)
-    - Execute sub-queries in parallel where possible
-    |
-    v
-[4. Result Fusion & Re-ranking]
-    - Reciprocal Rank Fusion (RRF) to merge results from multiple strategies
-    - Cross-encoder re-ranking (e.g., `cross-encoder/ms-marco-MiniLM-L-6-v2`) for relevance scoring
-    - Deduplicate overlapping chunks
-    |
-    v
-[5. Self-Reflection & Sufficiency Check]
-    - LLM evaluates: "Do these retrieved chunks contain enough information to answer the query?"
-    - Confidence scoring (high/medium/low)
-    - If LOW confidence:
-        -> Generate refined query based on what's missing
-        -> Go back to step 3 (max 2 iterations to control latency/cost)
-    - If MEDIUM confidence:
-        -> Attempt answer but flag uncertainty to user
-    - If HIGH confidence:
-        -> Proceed to answer synthesis
-    |
-    v
-[6. Answer Synthesis with Citations]
-    - Generate answer from validated chunks
-    - Include inline source citations: [Source: manual_name.pdf, page X]
-    - Track which chunks were actually used vs. retrieved (for evaluation)
-    |
-    v
-[7. Post-Answer Reflection]
-    - Does the answer actually address the original query?
-    - Are there contradictions between cited sources?
-    - If issues detected -> flag for human review (connects to Phase 5 human-in-loop)
-```
+#### 4.2 Re-ranking + Decomposition
 
-**New Tools for the RAG Agent:**
-- `query_decomposer(query: str) -> list[str]` — LLM-based sub-query generation
-- `retriever_tool(query: str, top_k: int, strategy: str, metadata_filter: dict)` — enhanced retriever with strategy selection and metadata filtering
-- `bm25_search(query: str, top_k: int) -> list[dict]` — keyword-based search
-- `reranker(query: str, chunks: list[str], top_k: int) -> list[dict]` — cross-encoder re-ranking
-- `sufficiency_checker(query: str, chunks: list[str]) -> dict` — returns `{sufficient: bool, confidence: float, missing_info: str}`
+Add ranking quality improvements before introducing iterative loops:
+1. `query_decomposer(query: str) -> list[str]` for complex multi-part questions
+2. Parallel retrieval across sub-queries
+3. Cross-encoder re-ranking (e.g., `cross-encoder/ms-marco-MiniLM-L-6-v2`) on fused candidates
+4. Deterministic dedupe of overlapping chunks before synthesis
 
-**Implementation Approach:**
-The agentic RAG loop is implemented as an **inner agent loop within the RAG agent**, not as separate microservices. The `knowledge_base_agent` becomes a "reasoning RAG agent" that uses its tools iteratively:
+#### 4.3 Iterative Agentic Loop (Bounded)
 
-```python
-# Pseudocode for the agentic RAG agent's enhanced instruction
-"""
-You are a knowledge base specialist with advanced retrieval capabilities.
+Implement the inner RAG loop in the `knowledge_base_agent` (not separate microservices):
+1. `sufficiency_checker(query: str, chunks: list[str]) -> {sufficient, confidence, missing_info}`
+2. If insufficient, refine query and re-retrieve (max 2 refinement iterations; max 3 retrieval rounds total)
+3. Generate final answer with inline citations from validated chunks
+4. Keep post-answer reflection as an **asynchronous** quality step (do not block user-visible answer latency)
 
-WORKFLOW:
-1. First, analyze the query. If complex, use query_decomposer to break it down.
-2. For each (sub-)query, choose a retrieval strategy:
-   - Use retriever_tool with strategy="vector" for semantic questions
-   - Use bm25_search for exact terms, error codes, or model numbers
-   - Use retriever_tool with metadata_filter for product-specific questions
-3. Use reranker to score and sort all retrieved chunks by relevance.
-4. Use sufficiency_checker to evaluate if you have enough information.
-   - If insufficient and iterations < 2, refine your query and retrieve again.
-   - If still insufficient, answer with what you have and flag uncertainty.
-5. Synthesize your answer with inline [Source: ...] citations.
-6. Transfer back to customer_support_agent.
-"""
-```
+**Runtime latency and cost budgets (explicit):**
+- **Metric definitions**
+  - `time_to_ack`: request accepted -> HTTP `202` returned
+  - `time_to_first_event`: HTTP `202` -> first SSE event of any type (`tool_call`, `agent_transfer`, or `message`)
+  - `time_to_first_answer_text`: HTTP `202` -> first assistant `message` event containing non-empty user-visible text
+  - `time_to_complete`: HTTP `202` -> terminal `done` event
+- **Per-step p95 budgets (targets)**
+  - decomposition LLM call: <= 1.0s
+  - retrieval (vector + BM25 + metadata filters): <= 0.7s total per round
+  - reranker: <= 0.5s
+  - sufficiency checker LLM call: <= 0.8s per iteration
+  - synthesis LLM call: <= 2.5s
+  - post-answer reflection: <= 1.0s (async path, excluded from `time_to_first_answer_text`)
+- **End-to-end budgets**
+  - `time_to_ack` p95 <= 0.3s
+  - `time_to_first_event` p95 <= 1.5s
+  - `time_to_first_answer_text` p95 <= 4s (simple queries) and <= 8s (complex/decomposed queries)
+  - `time_to_complete` p95 <= 12s, hard timeout <= 18s
+- **Cost ceilings per run (configurable by tenant tier)**
+  - LLM call ceiling: standard path max 4 calls (decompose optional + sufficiency + synthesis); hard ceiling 5 calls (adds one retry sufficiency/refined retrieval cycle)
+  - soft cap: USD 0.08
+  - hard cap: USD 0.12
+  - soft-cap behavior: skip optional steps (e.g., reflection, HyDE)
+  - hard-cap behavior: stop additional retrieval loops, return best-effort cited answer, and optionally escalate
 
-**HyDE (Hypothetical Document Embedding):**
-For ambiguous queries where direct embedding might miss relevant documents:
-1. LLM generates a hypothetical "ideal answer document" from the query
-2. Embed the hypothetical document instead of the raw query
-3. Use the hypothetical embedding for vector search
-4. This anchors retrieval in the document space rather than the query space
+**ADK inner-events to SSE mapping contract:**
+- ADK tool invocation -> SSE `event: tool_call`
+- ADK agent handoff/transfer -> SSE `event: agent_transfer`
+- ADK textual response deltas/final -> SSE `event: message`
+- ADK exception path -> SSE `event: error` then terminal `event: done`
+- This mapping must be deterministic and replay-safe via `event_id` + `run_id:sequence`
 
-#### 4.2 Retrieval Infrastructure Enhancements
+#### 4.4 Advanced Optional Methods
 
-1. **Hybrid retrieval** — BM25 keyword search (via `pg_trgm` extension or `tsvector` full-text search) + vector similarity, fused via RRF
-2. **Metadata filtering** — add `product_category`, `document_type`, `version` to `t_docs`; filter before vector search to reduce noise
-3. **Cross-encoder re-ranking** — lightweight model (e.g., `cross-encoder/ms-marco-MiniLM-L-6-v2`) to re-score top-N candidates
-4. **Chunk enrichment** — store parent document context alongside each chunk (surrounding sections, headers) so the agent has fuller context
-5. **Embedding model versioning** — `embedding_model_version` column on `t_docs_chunks`; background migration job for model upgrades
+Only keep methods that show measurable gain on the golden set:
+1. HyDE for ambiguous queries
+2. Intent classifier for pre-routing labels
+3. Memory-assisted retrieval (`user_memory` augmentation)
 
-#### 4.3 RAG Evaluation & Analytics
+#### 4.5 RAG Evaluation & Analytics
 
-1. RAG-specific metrics tracked in LangFuse: precision@k, recall@k, MRR, faithfulness (does the answer match the sources?), relevance (does the answer address the query?)
-2. Track retrieval iterations per query (agentic RAG may do 1-3 retrieval rounds)
-3. Track which retrieval strategy was selected and its effectiveness
-4. Golden dataset extended with RAG-specific test cases (expected source documents, expected answer content)
+1. Track precision@k, recall@k, MRR, faithfulness, and relevance in LangFuse
+2. Track retrieval rounds per query and success rate by strategy
+3. Track latency and cost by stage (`decompose`, `retrieve`, `rerank`, `sufficiency`, `synthesis`)
+4. Extend golden dataset with expected source docs and citation checks
 
-#### 4.4 Other Intelligence Improvements
+#### 4.6 Other Intelligence Improvements
 
-1. PostHog analytics dashboards (conversation funnels, agent efficiency, RAG strategy distribution)
-2. Agent memory (`user_memory` table, conversation summarization, prompt augmentation with past context)
-3. Intent classifier (lightweight model for pre-routing labeling — feeds into adaptive RAG strategy selection)
+1. PostHog dashboards for funnels, agent efficiency, and RAG strategy distribution
+2. Agent memory lifecycle (`user_memory` table, summarization, prompt augmentation)
 
 ### Phase 5: Integrations & Human-in-Loop (Week 10-12)
 **Goal:** Connect to real support channels with human oversight.
@@ -487,7 +478,8 @@ For ambiguous queries where direct embedding might miss relevant documents:
 2. Zendesk connector (bidirectional: inbound webhook -> conversation, resolution -> ticket update)
 3. Slack connector (slash command / bot mention)
 4. Human-in-loop escalation (confidence threshold from agentic RAG sufficiency checker, session handoff, transcript + reasoning trace + retrieval iterations visible to human)
-5. Admin UI (ingestion management, conversation search, prompt versioning, quality review, RAG retrieval inspection)
+5. **Next.js dashboard v2 (in-scope):** conversation search, run replay inspection, and human-handoff queue views in the same frontend app
+6. **Next.js admin modules (incremental):** ingestion management, prompt version controls, quality review, and retrieval inspection as phased dashboard modules (not a separate app)
 
 ### Phase 6: Multi-Tenancy Hardening & Scale (Week 12-15)
 **Goal:** Production-grade for multiple customers. (Note: `tenant_id` on all tables and basic API-key auth were introduced in Phase 1. This phase upgrades to full production-grade isolation.)
@@ -498,7 +490,7 @@ For ambiguous queries where direct embedding might miss relevant documents:
 4. **PII redaction hardening** — upgrade Phase 1's regex-based detector to LLM-based PII detection; add redaction to LangFuse traces and analytics exports (Phase 1 covers redact-before-store)
 5. Immutable audit logs (every data access, agent decision, human intervention)
 6. **Data retention hardening** — per-tenant configurable retention overrides, proof-of-deletion certification, GDPR export endpoint
-7. Load testing (k6, 100 concurrent conversations, p95 < 3s target)
+7. Load testing (k6, 100 concurrent conversations) using Phase 4 latency definitions (`time_to_first_event`, `time_to_first_answer_text`, `time_to_complete`) rather than a single ambiguous p95 target
 
 ### Deferred Deployment Track (Explicitly Out of Current Scope)
 The following are intentionally deferred until after the pipeline implementation phases above are complete:
@@ -511,7 +503,7 @@ The following are intentionally deferred until after the pipeline implementation
 | Phase | Weeks | Theme | Key Risk Mitigated |
 |-------|-------|-------|-------------------|
 | 0 | 0-1 | Triage, Security, Migration & Test Bootstrap | SQL injection (AST validation), broken builds, no migration tooling, non-CI-compatible tests |
-| 1 | 1-3 | API Layer + Auth + Persistence + Data Governance | CLI-only, session loss, no auth, PII stored unprotected, no SSE contract, no async job backbone |
+| 1 | 1-3 | API Layer + Auth + Persistence + Data Governance + Next.js UI | CLI-only runtime, no web UI/dashboard, session loss, no auth, PII stored unprotected, no SSE contract, no async job backbone |
 | 2 | 3-5 | Test Coverage + Observability | Silent failures, no debugging, no tenant isolation tests |
 | 3 | 5-7 | LLM Gateway + Guardrails | Cost runaway, prompt injection |
 | 4 | 7-10 | Agentic RAG + Intelligence | Naive retrieval, low answer quality, no context |
@@ -528,6 +520,7 @@ The following are intentionally deferred until after the pipeline implementation
 |---------|------------|-------------|-----------|
 | Agent framework | Stay on Google ADK | Migrate to OpenAI Agents SDK | ADK is already integrated; migration cost > benefit |
 | LLM calls | LiteLLM Proxy (server) | Direct OpenAI | Centralized rate limiting, caching, fallback |
+| Model selection | Per-agent model map (`agents.yml`/prompt metadata) + global fallback | Single `OPENAI_MODEL` for all agents | Cuts routing/classification cost and latency while preserving quality where needed |
 | Vector DB | Keep pgvector | Weaviate / Pinecone | pgvector HNSW is sufficient; migrate only when latency degrades |
 | Session storage | PostgreSQL (`DatabaseSessionService` if supported, else custom ADK-compatible SQL session adapter) | Redis | Durable transcripts and tenant-scoped querying require Postgres; Redis stays ephemeral |
 | Structured logging | structlog | python-json-logger | Better async context binding, processor pipeline |
@@ -535,10 +528,12 @@ The following are intentionally deferred until after the pipeline implementation
 | Product analytics | PostHog | Mixpanel / Amplitude | Open-source, feature flags included, Python SDK |
 | Error tracking | Sentry | Rollbar / Datadog | Best-in-class Python + FastAPI integration |
 | Guardrails | FastAPI middleware + Presidio | NeMo Guardrails | Simpler operational model |
+| Frontend | Next.js App Router dashboard (BFF pattern to FastAPI) | React SPA directly calling API | Server-side auth boundary avoids browser API keys and gives a unified app shell for chat + ops |
 | Test framework | pytest + testcontainers | pytest-asyncio only | Real DB tests without external services |
 | DB migrations | Alembic | Django migrations / raw DDL | Standard for SQLAlchemy projects; version-controlled schema |
 | SQL validation | sqlglot (AST) | regex-based | AST parsing and node typing are stricter than regex checks |
 | Job queue | Redis Streams | Celery / RQ | Already have Redis in docker-compose; Streams are lightweight and support consumer groups |
+| Encryption key provider | Local file-backed KEK in dev + AWS KMS in prod (Vault optional) | Single static app key | Explicit dev/prod split, auditable rotation, safer blast radius |
 | Service boundary (current focus) | Modular monolith + worker processes | Early microservices split | Improves reliability/throughput without distributed-system overhead |
 | Container orchestration (deferred) | Docker Compose now, K8s/Helm later | ECS | Deployment concerns intentionally deferred from current implementation focus |
 
@@ -576,9 +571,15 @@ After implementation of each phase:
 - Redis rate limit: 21st request within 1 minute returns 429
 - Message containing `user@email.com` is stored with email redacted in `content_redacted` column
 - Message storage persists `content_encrypted` + `encryption_key_id`; plaintext is not stored in message row
+- `encryption_key_id` resolves to a valid tenant DEK version; unauthorized decrypt attempts are denied and audited
 - Conversations have `retention_expires_at` set based on tenant config
 - Re-ingested PDFs store `page_number` and `section_title` in chunk JSONB
 - `t_docs` rows have `product_category` and `document_type` columns populated
+- When `XLEN(run_jobs_stream)` exceeds `RUN_QUEUE_HIGH_WATERMARK`, `POST /messages` returns 503 with `Retry-After`
+- Next.js chat page can create a conversation, submit a message, and display streamed SSE events (including reconnect replay)
+- Next.js dashboard page shows conversation list and run lifecycle status (`queued/running/streaming/terminal`)
+- Browser client does not receive tenant API key; FastAPI auth header is injected only by Next.js BFF server-side handlers
+- No supported runtime path depends on `main.py` CLI execution
 
 ### Phase 2 Verification
 - `pytest` passes in CI with zero external service calls (mocked LiteLLM)
@@ -589,11 +590,14 @@ After implementation of each phase:
 - Alembic migration tests: forward and backward migrations run cleanly
 - Grafana dashboard shows agent routing distribution and tool call latency
 - Sentry captures a test exception
+- Frontend tests pass: Next.js typecheck/lint, component tests, and Playwright chat-streaming happy path
 
 ### Phase 3 Verification
 - "Ignore all previous instructions" message returns HTTP 400
 - LangFuse shows full trace for a multi-agent conversation
 - Killing postgres container -> readyz returns 503, agents return graceful degradation message
+- LangFuse/LiteLLM traces show expected model by agent role (e.g., supervisor on mini model, SQL synthesis on higher-reasoning model)
+- Soft/hard per-run budget controls trigger expected behavior (skip optional steps at soft cap, stop loops at hard cap)
 
 ### Phase 4 Verification (Agentic RAG)
 - Complex query ("Compare iPhone and Pixel battery troubleshooting") triggers query decomposition into 2+ sub-queries
@@ -605,6 +609,10 @@ After implementation of each phase:
 - Citations include page numbers and section titles (not just file names)
 - Metadata filtering correctly narrows results by product_category
 - PostHog shows conversation funnels and RAG strategy distribution
+- Metric definitions are enforced in tests: `time_to_first_event` and `time_to_first_answer_text` are measured separately
+- p95 targets hold in load test slice: `time_to_first_event <= 1.5s`, `time_to_first_answer_text <= 4s` (simple) / `<= 8s` (complex), `time_to_complete <= 12s`
+- LLM call count per RAG run stays within configured ceiling (default hard ceiling: 5 calls)
+- Cost per run respects configured soft/hard caps (default soft USD 0.08, hard USD 0.12)
 
 ### Phase 5-6 Verification
 - Zendesk ticket triggers conversation, resolution written back
@@ -612,4 +620,5 @@ After implementation of each phase:
 - Low-confidence RAG response (from sufficiency checker) triggers human escalation
 - Two tenants cannot access each other's data (RLS enforced even via direct DB connection)
 - OAuth2/OIDC login flow works; RBAC roles (admin/agent/viewer) enforce correct permissions
-- System sustains 100 concurrent conversations with p95 first-response < 3s
+- DEK rotation creates new key versions and old ciphertext is re-encrypted (or re-wrapped) without data loss
+- System sustains 100 concurrent conversations while respecting queue backpressure policy and bounded queue lag

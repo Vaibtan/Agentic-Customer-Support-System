@@ -1,10 +1,16 @@
+from __future__ import annotations
 
-from typing import AsyncGenerator, List, Dict, Any, Optional
+from typing import Any, AsyncGenerator, Dict, List, Optional
+
 from google.adk.models import BaseLlm, LlmRequest, LlmResponse
 from google.genai import types as genai_types
-import litellm
 import json
-from src.logger import logger
+
+from src.logger import get_logger
+from src.services.llm_gateway import acompletion
+
+
+log = get_logger(__name__)
 
 class LiteLLMModel(BaseLlm):
     """
@@ -14,7 +20,7 @@ class LiteLLMModel(BaseLlm):
     agent_name: str = "Unknown"
     
     def __init__(self, model: str, agent_name: str = "Unknown"):
-         super().__init__(model=model, agent_name=agent_name)
+        super().__init__(model=model, agent_name=agent_name)
 
     async def generate_content_async(
         self, 
@@ -28,11 +34,12 @@ class LiteLLMModel(BaseLlm):
         tools = self._convert_tools(llm_request.tools_dict) if llm_request.tools_dict else None
         
         try:
-            response = await litellm.acompletion(
+            response = await acompletion(
                 model=self.model,
                 messages=messages,
                 tools=tools,
-                stream=stream
+                stream=stream,
+                metadata={"agent_name": self.agent_name},
             )
             
             if stream:
@@ -65,7 +72,6 @@ class LiteLLMModel(BaseLlm):
                         for part in content.parts:
                             if hasattr(part, 'function_call') and part.function_call:
                                 fc = part.function_call
-                                import json
                                 tool_calls.append({
                                     "id": fc.id,
                                     "type": "function",
@@ -84,7 +90,6 @@ class LiteLLMModel(BaseLlm):
                         for part in content.parts:
                             if hasattr(part, 'function_response') and part.function_response:
                                 fr = part.function_response
-                                import json
                                 messages.append({
                                     "role": "tool",
                                     "tool_call_id": fr.id,
@@ -110,7 +115,7 @@ class LiteLLMModel(BaseLlm):
             return None
         
         openai_tools = []
-        for name, tool in tools_dict.items():
+        for _, tool in tools_dict.items():
             # Assume tool is a BaseTool subclass with _get_declaration()
             # The declaration is likely a google.genai.types.FunctionDeclaration (or Tool/Schema)
             
@@ -189,7 +194,6 @@ class LiteLLMModel(BaseLlm):
         message = choice.message
         content_text = message.content
         tool_calls = message.tool_calls
-        finish_reason = choice.finish_reason # 'stop' or 'tool_calls'
 
         parts = []
         if content_text:
@@ -202,11 +206,16 @@ class LiteLLMModel(BaseLlm):
                 # FunctionCall(id=..., name=..., args={...})
                 try:
                     args = json.loads(tc.function.arguments)
-                except:
+                except (json.JSONDecodeError, TypeError):
                     args = {}
                 
                 # Log tool usage
-                logger.info(f"Agent '{self.agent_name}' calling tool: {tc.function.name} with args: {args}")
+                log.info(
+                    "adk_tool_call_emitted",
+                    agent_name=self.agent_name,
+                    tool_name=tc.function.name,
+                    tool_args=args,
+                )
 
                 parts.append(genai_types.Part(
                     function_call=genai_types.FunctionCall(

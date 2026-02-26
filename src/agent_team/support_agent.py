@@ -1,14 +1,16 @@
 """ Support Agent - Entry point for customer support """
 
+from __future__ import annotations
+
 import os
-from typing import List, Optional
+
 from google.adk import Agent
-from google.adk.tools import FunctionTool, transfer_to_agent, tool_context
+from google.adk.tools import FunctionTool, transfer_to_agent
+
 from src.models.litellm_model import LiteLLMModel
+from src.services.agent_model_config import resolve_agent_model
 
-from src.logger import logger
-
-def init_support_agent(name: str, prompt: str, sub_agents: Optional[List[Agent]] = None) -> Agent:
+def init_support_agent(name: str, prompt: str, sub_agents: list[Agent] | None = None) -> Agent:
     """
     Initialize the Support Agent with optional sub-agents.
     
@@ -18,7 +20,8 @@ def init_support_agent(name: str, prompt: str, sub_agents: Optional[List[Agent]]
     Returns:
         Configured Support Agent
     """
-    model = LiteLLMModel(model=os.getenv('OPENAI_MODEL', 'gpt-4o-mini'), agent_name=name)
+    model_name = resolve_agent_model(name, default_model=os.getenv("OPENAI_MODEL", "gpt-4o-mini"))
+    model = LiteLLMModel(model=model_name, agent_name=name)
     
     # Wrap transfer_to_agent in FunctionTool so it can be properly converted to OpenAI format
     transfer_tool = FunctionTool(transfer_to_agent)
