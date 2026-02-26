@@ -1,16 +1,15 @@
-# Python-generated files
 __pycache__/
+*/__pycache__
 *.py[oc]
 build/
 dist/
 wheels/
 *.egg-info
-
-# Virtual environments
 .venv
 .env
-
 explore/
 logs/
 **/data/**
 results.json
+node_modules/
+frontend/.next/
