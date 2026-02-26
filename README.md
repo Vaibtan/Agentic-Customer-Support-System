@@ -20,7 +20,7 @@ A multi-agent customer support system for technical support workflows.
 
 ## System Architecture
 
-![Logging Example](https://raw.githubusercontent.com/AarnoStormborn/agentic-customer-support/d811efa1e7b6d6a3726566fdd422ac94b21aa28c/assets/sys-arch-acs.png)
+![Agentic Customer Support System Architecture](assets/system-architecture.png)
 
 
 ## Development Focus

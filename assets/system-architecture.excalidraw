@@ -1,0 +1,1756 @@
+{
+  "type": "excalidraw",
+  "version": 2,
+  "source": "mcp-excalidraw-server",
+  "elements": [
+    {
+      "id": "title",
+      "type": "text",
+      "x": 260,
+      "y": 0,
+      "strokeColor": "#1e1e1e",
+      "text": "Agentic Customer Support System — Architecture",
+      "fontSize": 22,
+      "createdAt": "2026-02-26T15:41:03.469Z",
+      "updatedAt": "2026-02-26T15:41:03.469Z",
+      "version": 1
+    },
+    {
+      "id": "z-client",
+      "type": "rectangle",
+      "x": 20,
+      "y": 30,
+      "width": 1020,
+      "height": 185,
+      "backgroundColor": "#a5d8ff",
+      "strokeColor": "#1971c2",
+      "strokeWidth": 1,
+      "roughness": 1,
+      "opacity": 25,
+      "createdAt": "2026-02-26T15:41:03.469Z",
+      "updatedAt": "2026-02-26T15:41:03.469Z",
+      "version": 1
+    },
+    {
+      "id": "z-api",
+      "type": "rectangle",
+      "x": 20,
+      "y": 225,
+      "width": 1020,
+      "height": 185,
+      "backgroundColor": "#eebefa",
+      "strokeColor": "#9c36b5",
+      "strokeWidth": 1,
+      "roughness": 1,
+      "opacity": 25,
+      "createdAt": "2026-02-26T15:41:03.470Z",
+      "updatedAt": "2026-02-26T15:41:03.470Z",
+      "version": 1
+    },
+    {
+      "id": "z-async",
+      "type": "rectangle",
+      "x": 20,
+      "y": 420,
+      "width": 1020,
+      "height": 215,
+      "backgroundColor": "#b2f2bb",
+      "strokeColor": "#2f9e44",
+      "strokeWidth": 1,
+      "roughness": 1,
+      "opacity": 25,
+      "createdAt": "2026-02-26T15:41:03.470Z",
+      "updatedAt": "2026-02-26T15:41:03.470Z",
+      "version": 1
+    },
+    {
+      "id": "z-intel",
+      "type": "rectangle",
+      "x": 20,
+      "y": 645,
+      "width": 1020,
+      "height": 165,
+      "backgroundColor": "#ffc9c9",
+      "strokeColor": "#e03131",
+      "strokeWidth": 1,
+      "roughness": 1,
+      "opacity": 25,
+      "createdAt": "2026-02-26T15:41:03.470Z",
+      "updatedAt": "2026-02-26T15:41:03.470Z",
+      "version": 1
+    },
+    {
+      "id": "z-data",
+      "type": "rectangle",
+      "x": 20,
+      "y": 820,
+      "width": 1020,
+      "height": 185,
+      "backgroundColor": "#99e9f2",
+      "strokeColor": "#0c8599",
+      "strokeWidth": 1,
+      "roughness": 1,
+      "opacity": 25,
+      "createdAt": "2026-02-26T15:41:03.470Z",
+      "updatedAt": "2026-02-26T15:41:03.470Z",
+      "version": 1
+    },
+    {
+      "id": "z-obs",
+      "type": "rectangle",
+      "x": 20,
+      "y": 1015,
+      "width": 1020,
+      "height": 55,
+      "backgroundColor": "#e9ecef",
+      "strokeColor": "#868e96",
+      "strokeWidth": 1,
+      "roughness": 1,
+      "opacity": 25,
+      "createdAt": "2026-02-26T15:41:03.470Z",
+      "updatedAt": "2026-02-26T15:41:03.470Z",
+      "version": 1
+    },
+    {
+      "id": "browser",
+      "type": "ellipse",
+      "x": 60,
+      "y": 78,
+      "width": 160,
+      "height": 50,
+      "backgroundColor": "#ffffff",
+      "strokeColor": "#1e1e1e",
+      "strokeWidth": 2,
+      "label": {
+        "text": "User Browser"
+      },
+      "fontSize": 15,
+      "createdAt": "2026-02-26T15:41:41.469Z",
+      "updatedAt": "2026-02-26T15:41:41.469Z",
+      "version": 1
+    },
+    {
+      "id": "nextjs",
+      "type": "rectangle",
+      "x": 300,
+      "y": 50,
+      "width": 420,
+      "height": 60,
+      "backgroundColor": "#a5d8ff",
+      "strokeColor": "#1971c2",
+      "strokeWidth": 2,
+      "label": {
+        "text": "Next.js Frontend\nChat UI · Admin Dashboard · BFF API Routes"
+      },
+      "fontSize": 14,
+      "createdAt": "2026-02-26T15:41:41.469Z",
+      "updatedAt": "2026-02-26T15:41:41.469Z",
+      "version": 1
+    },
+    {
+      "id": "nextjs-auth",
+      "type": "rectangle",
+      "x": 300,
+      "y": 125,
+      "width": 420,
+      "height": 40,
+      "backgroundColor": "#ffffff",
+      "strokeColor": "#1971c2",
+      "strokeWidth": 1,
+      "strokeStyle": "dashed",
+      "label": {
+        "text": "Server-side boundary — API key never sent to browser"
+      },
+      "fontSize": 12,
+      "createdAt": "2026-02-26T15:41:41.469Z",
+      "updatedAt": "2026-02-26T15:41:41.469Z",
+      "version": 1
+    },
+    {
+      "id": "wh-target",
+      "type": "rectangle",
+      "x": 930,
+      "y": 470,
+      "width": 95,
+      "height": 60,
+      "backgroundColor": "#e9ecef",
+      "strokeColor": "#868e96",
+      "strokeWidth": 2,
+      "label": {
+        "text": "External\nTargets"
+      },
+      "fontSize": 12,
+      "createdAt": "2026-02-26T15:41:41.470Z",
+      "updatedAt": "2026-02-26T15:41:41.470Z",
+      "version": 1
+    },
+    {
+      "id": "ingest",
+      "type": "rectangle",
+      "x": 660,
+      "y": 835,
+      "width": 360,
+      "height": 160,
+      "backgroundColor": "#e9ecef",
+      "strokeColor": "#868e96",
+      "strokeWidth": 2,
+      "label": {
+        "text": "Ingestion Worker\nPDF/Docs → Chunks → Embeddings → pgvector\npage · section · category metadata"
+      },
+      "fontSize": 13,
+      "createdAt": "2026-02-26T15:41:41.470Z",
+      "updatedAt": "2026-02-26T15:41:41.470Z",
+      "version": 1
+    },
+    {
+      "id": "obs",
+      "type": "rectangle",
+      "x": 40,
+      "y": 1028,
+      "width": 980,
+      "height": 32,
+      "backgroundColor": "#e9ecef",
+      "strokeColor": "#868e96",
+      "strokeWidth": 1,
+      "label": {
+        "text": "OpenTelemetry · Prometheus · Grafana · Sentry · LangFuse · PostHog · structlog (JSON)"
+      },
+      "fontSize": 13,
+      "createdAt": "2026-02-26T15:41:41.470Z",
+      "updatedAt": "2026-02-26T15:41:41.470Z",
+      "version": 1
+    },
+    {
+      "id": "legend-box",
+      "type": "rectangle",
+      "x": 1060,
+      "y": 30,
+      "width": 265,
+      "height": 185,
+      "backgroundColor": "#ffffff",
+      "strokeColor": "#1e1e1e",
+      "strokeWidth": 1,
+      "roughness": 1,
+      "createdAt": "2026-02-26T15:42:19.439Z",
+      "updatedAt": "2026-02-26T15:42:19.439Z",
+      "version": 1
+    },
+    {
+      "id": "leg-title",
+      "type": "text",
+      "x": 1075,
+      "y": 40,
+      "strokeColor": "#1e1e1e",
+      "text": "Legend",
+      "fontSize": 15,
+      "createdAt": "2026-02-26T15:42:19.439Z",
+      "updatedAt": "2026-02-26T15:42:19.439Z",
+      "version": 1
+    },
+    {
+      "id": "leg-l1",
+      "type": "line",
+      "x": 1075,
+      "y": 70,
+      "width": 45,
+      "height": 0,
+      "strokeColor": "#1971c2",
+      "strokeWidth": 2,
+      "createdAt": "2026-02-26T15:42:19.439Z",
+      "updatedAt": "2026-02-26T15:42:19.439Z",
+      "version": 1
+    },
+    {
+      "id": "leg-t1",
+      "type": "text",
+      "x": 1130,
+      "y": 62,
+      "strokeColor": "#1971c2",
+      "text": "Sync request/response",
+      "fontSize": 11,
+      "createdAt": "2026-02-26T15:42:19.439Z",
+      "updatedAt": "2026-02-26T15:42:19.439Z",
+      "version": 1
+    },
+    {
+      "id": "leg-l2",
+      "type": "line",
+      "x": 1075,
+      "y": 96,
+      "width": 45,
+      "height": 0,
+      "strokeColor": "#e8590c",
+      "strokeWidth": 2,
+      "strokeStyle": "dashed",
+      "createdAt": "2026-02-26T15:42:19.439Z",
+      "updatedAt": "2026-02-26T15:42:19.439Z",
+      "version": 1
+    },
+    {
+      "id": "leg-t2",
+      "type": "text",
+      "x": 1130,
+      "y": 88,
+      "strokeColor": "#e8590c",
+      "text": "Async enqueue / publish",
+      "fontSize": 11,
+      "createdAt": "2026-02-26T15:42:19.439Z",
+      "updatedAt": "2026-02-26T15:42:19.439Z",
+      "version": 1
+    },
+    {
+      "id": "leg-l3",
+      "type": "line",
+      "x": 1075,
+      "y": 122,
+      "width": 45,
+      "height": 0,
+      "strokeColor": "#2f9e44",
+      "strokeWidth": 2,
+      "createdAt": "2026-02-26T15:42:19.439Z",
+      "updatedAt": "2026-02-26T15:42:19.439Z",
+      "version": 1
+    },
+    {
+      "id": "leg-t3",
+      "type": "text",
+      "x": 1130,
+      "y": 114,
+      "strokeColor": "#2f9e44",
+      "text": "Worker consume / process",
+      "fontSize": 11,
+      "createdAt": "2026-02-26T15:42:19.439Z",
+      "updatedAt": "2026-02-26T15:42:19.439Z",
+      "version": 1
+    },
+    {
+      "id": "leg-l4",
+      "type": "line",
+      "x": 1075,
+      "y": 148,
+      "width": 45,
+      "height": 0,
+      "strokeColor": "#1e1e1e",
+      "strokeWidth": 2,
+      "createdAt": "2026-02-26T15:42:19.439Z",
+      "updatedAt": "2026-02-26T15:42:19.439Z",
+      "version": 1
+    },
+    {
+      "id": "leg-t4",
+      "type": "text",
+      "x": 1130,
+      "y": 140,
+      "strokeColor": "#1e1e1e",
+      "text": "Data persistence / query",
+      "fontSize": 11,
+      "createdAt": "2026-02-26T15:42:19.439Z",
+      "updatedAt": "2026-02-26T15:42:19.439Z",
+      "version": 1
+    },
+    {
+      "id": "leg-l5",
+      "type": "line",
+      "x": 1075,
+      "y": 174,
+      "width": 45,
+      "height": 0,
+      "strokeColor": "#e03131",
+      "strokeWidth": 2,
+      "createdAt": "2026-02-26T15:42:19.439Z",
+      "updatedAt": "2026-02-26T15:42:19.439Z",
+      "version": 1
+    },
+    {
+      "id": "leg-t5",
+      "type": "text",
+      "x": 1130,
+      "y": 166,
+      "strokeColor": "#e03131",
+      "text": "LLM model calls",
+      "fontSize": 11,
+      "createdAt": "2026-02-26T15:42:19.439Z",
+      "updatedAt": "2026-02-26T15:42:19.439Z",
+      "version": 1
+    },
+    {
+      "id": "co1",
+      "type": "rectangle",
+      "x": 1060,
+      "y": 230,
+      "width": 265,
+      "height": 56,
+      "backgroundColor": "#ffd8a8",
+      "strokeColor": "#e8590c",
+      "strokeWidth": 1,
+      "strokeStyle": "dashed",
+      "roughness": 1,
+      "createdAt": "2026-02-26T15:42:19.439Z",
+      "updatedAt": "2026-02-26T15:42:19.439Z",
+      "version": 1
+    },
+    {
+      "id": "co1-t",
+      "type": "text",
+      "x": 1070,
+      "y": 238,
+      "strokeColor": "#e8590c",
+      "text": "⚠ Backpressure:\nAPI returns 503 when queue depth\nexceeds high-watermark",
+      "fontSize": 11,
+      "createdAt": "2026-02-26T15:42:19.439Z",
+      "updatedAt": "2026-02-26T15:42:19.439Z",
+      "version": 1
+    },
+    {
+      "id": "co2",
+      "type": "rectangle",
+      "x": 1060,
+      "y": 300,
+      "width": 265,
+      "height": 56,
+      "backgroundColor": "#eebefa",
+      "strokeColor": "#9c36b5",
+      "strokeWidth": 1,
+      "strokeStyle": "dashed",
+      "roughness": 1,
+      "createdAt": "2026-02-26T15:42:19.439Z",
+      "updatedAt": "2026-02-26T15:42:19.439Z",
+      "version": 1
+    },
+    {
+      "id": "co2-t",
+      "type": "text",
+      "x": 1070,
+      "y": 308,
+      "strokeColor": "#9c36b5",
+      "text": "🔒 Multi-tenant isolation:\nRBAC + tenant quotas\n+ PostgreSQL RLS per transaction",
+      "fontSize": 11,
+      "createdAt": "2026-02-26T15:42:19.439Z",
+      "updatedAt": "2026-02-26T15:42:19.439Z",
+      "version": 1
+    },
+    {
+      "id": "co3",
+      "type": "rectangle",
+      "x": 1060,
+      "y": 370,
+      "width": 265,
+      "height": 44,
+      "backgroundColor": "#b2f2bb",
+      "strokeColor": "#2f9e44",
+      "strokeWidth": 1,
+      "strokeStyle": "dashed",
+      "roughness": 1,
+      "createdAt": "2026-02-26T15:42:19.439Z",
+      "updatedAt": "2026-02-26T15:42:19.439Z",
+      "version": 1
+    },
+    {
+      "id": "co3-t",
+      "type": "text",
+      "x": 1070,
+      "y": 378,
+      "strokeColor": "#2f9e44",
+      "text": "🔑 Idempotency key prevents\nduplicate run creation",
+      "fontSize": 11,
+      "createdAt": "2026-02-26T15:42:19.439Z",
+      "updatedAt": "2026-02-26T15:42:19.439Z",
+      "version": 1
+    },
+    {
+      "id": "a1",
+      "type": "arrow",
+      "x": 227.8023617421527,
+      "y": 100.61562335978077,
+      "width": 80,
+      "height": 1,
+      "strokeColor": "#1971c2",
+      "strokeWidth": 2,
+      "label": {
+        "text": "①"
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          64.24115764797227,
+          -6.728252856421619
+        ]
+      ],
+      "endArrowhead": "arrow",
+      "createdAt": "2026-02-26T15:45:03.625Z",
+      "updatedAt": "2026-02-26T15:45:03.625Z",
+      "version": 1,
+      "startBinding": {
+        "elementId": "browser",
+        "focus": 0,
+        "gap": 8
+      },
+      "endBinding": {
+        "elementId": "nextjs",
+        "focus": 0,
+        "gap": 8
+      }
+    },
+    {
+      "id": "a5",
+      "type": "arrow",
+      "x": 325.9197976275493,
+      "y": 123.67628523712077,
+      "width": 80,
+      "height": 1,
+      "strokeColor": "#1971c2",
+      "strokeWidth": 2,
+      "label": {
+        "text": "⑤"
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          -98.54055610126008,
+          -16.532841044797934
+        ]
+      ],
+      "endArrowhead": "arrow",
+      "createdAt": "2026-02-26T15:45:03.625Z",
+      "updatedAt": "2026-02-26T15:45:03.625Z",
+      "version": 1,
+      "startBinding": {
+        "elementId": "nextjs-auth",
+        "focus": 0,
+        "gap": 8
+      },
+      "endBinding": {
+        "elementId": "browser",
+        "focus": 0,
+        "gap": 8
+      }
+    },
+    {
+      "id": "a2",
+      "type": "arrow",
+      "x": 476.1073683296975,
+      "y": 169.71337725959555,
+      "width": 1,
+      "height": 75,
+      "strokeColor": "#1971c2",
+      "strokeWidth": 2,
+      "label": {
+        "text": "②"
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          -89.92902237368077,
+          65.57324548080891
+        ]
+      ],
+      "endArrowhead": "arrow",
+      "createdAt": "2026-02-26T15:45:03.625Z",
+      "updatedAt": "2026-02-26T15:45:03.625Z",
+      "version": 1,
+      "startBinding": {
+        "elementId": "nextjs-auth",
+        "focus": 0,
+        "gap": 8
+      },
+      "endBinding": {
+        "elementId": "fastapi",
+        "focus": 0,
+        "gap": 8
+      }
+    },
+    {
+      "id": "a3",
+      "type": "arrow",
+      "x": 267.9551972780082,
+      "y": 333.52650077238565,
+      "width": 320,
+      "height": 1,
+      "strokeColor": "#e8590c",
+      "strokeWidth": 2,
+      "strokeStyle": "dashed",
+      "label": {
+        "text": "③"
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          304.0896054439836,
+          -32.31870202786308
+        ]
+      ],
+      "endArrowhead": "arrow",
+      "createdAt": "2026-02-26T15:45:03.625Z",
+      "updatedAt": "2026-02-26T15:45:03.625Z",
+      "version": 1,
+      "startBinding": {
+        "elementId": "api-idemp",
+        "focus": 0,
+        "gap": 8
+      },
+      "endBinding": {
+        "elementId": "redis-jobs",
+        "focus": 0,
+        "gap": 8
+      }
+    },
+    {
+      "id": "a4",
+      "type": "arrow",
+      "x": 487.95476493566804,
+      "y": 333.47085034667623,
+      "width": 320,
+      "height": 1,
+      "strokeColor": "#e8590c",
+      "strokeWidth": 2,
+      "strokeStyle": "dashed",
+      "label": {
+        "text": "④"
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          299.090470128664,
+          -31.941700693352402
+        ]
+      ],
+      "endArrowhead": "arrow",
+      "createdAt": "2026-02-26T15:45:03.625Z",
+      "updatedAt": "2026-02-26T15:45:03.625Z",
+      "version": 1,
+      "startBinding": {
+        "elementId": "api-sse",
+        "focus": 0,
+        "gap": 8
+      },
+      "endBinding": {
+        "elementId": "redis-events",
+        "focus": 0,
+        "gap": 8
+      }
+    },
+    {
+      "id": "a6",
+      "type": "arrow",
+      "x": 639.7040208190845,
+      "y": 312.02833142446,
+      "width": 1,
+      "height": 27,
+      "strokeColor": "#2f9e44",
+      "strokeWidth": 2,
+      "label": {
+        "text": "⑥"
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          -204.0817258486952,
+          118.94333715107996
+        ]
+      ],
+      "endArrowhead": "arrow",
+      "createdAt": "2026-02-26T15:45:03.625Z",
+      "updatedAt": "2026-02-26T15:45:03.625Z",
+      "version": 1,
+      "startBinding": {
+        "elementId": "redis-jobs",
+        "focus": 0,
+        "gap": 8
+      },
+      "endBinding": {
+        "elementId": "run-worker",
+        "focus": 0,
+        "gap": 8
+      }
+    },
+    {
+      "id": "a7",
+      "type": "arrow",
+      "x": 172.65069126032242,
+      "y": 515.2564893517856,
+      "width": 1,
+      "height": 40,
+      "strokeColor": "#2f9e44",
+      "strokeWidth": 2,
+      "label": {
+        "text": "⑦"
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          63.81254152998807,
+          137.4870212964288
+        ]
+      ],
+      "endArrowhead": "arrow",
+      "createdAt": "2026-02-26T15:45:03.625Z",
+      "updatedAt": "2026-02-26T15:45:03.625Z",
+      "version": 1,
+      "startBinding": {
+        "elementId": "rw-adk",
+        "focus": 0,
+        "gap": 8
+      },
+      "endBinding": {
+        "elementId": "tool-layer",
+        "focus": 0,
+        "gap": 8
+      }
+    },
+    {
+      "id": "a8",
+      "type": "arrow",
+      "x": 296.7130112916715,
+      "y": 797.5067449345369,
+      "width": 1,
+      "height": 45,
+      "strokeColor": "#1e1e1e",
+      "strokeWidth": 2,
+      "label": {
+        "text": "⑧"
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          11.047661627183345,
+          29.986510130926263
+        ]
+      ],
+      "endArrowhead": "arrow",
+      "createdAt": "2026-02-26T15:45:03.625Z",
+      "updatedAt": "2026-02-26T15:45:03.625Z",
+      "version": 1,
+      "startBinding": {
+        "elementId": "tool-layer",
+        "focus": 0,
+        "gap": 8
+      },
+      "endBinding": {
+        "elementId": "pg",
+        "focus": 0,
+        "gap": 8
+      }
+    },
+    {
+      "id": "a9",
+      "type": "arrow",
+      "x": 507.47874610268036,
+      "y": 617.6962545293835,
+      "width": 80,
+      "height": 60,
+      "strokeColor": "#e03131",
+      "strokeWidth": 2,
+      "label": {
+        "text": "⑨"
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          103.9032672883103,
+          39.463260172002265
+        ]
+      ],
+      "endArrowhead": "arrow",
+      "createdAt": "2026-02-26T15:45:03.625Z",
+      "updatedAt": "2026-02-26T15:45:03.625Z",
+      "version": 1,
+      "startBinding": {
+        "elementId": "run-worker",
+        "focus": 0,
+        "gap": 8
+      },
+      "endBinding": {
+        "elementId": "llm-gw",
+        "focus": 0,
+        "gap": 8
+      }
+    },
+    {
+      "id": "a10",
+      "type": "arrow",
+      "x": 377.3803158818849,
+      "y": 515.9651279608787,
+      "width": 1,
+      "height": 215,
+      "strokeColor": "#1e1e1e",
+      "strokeWidth": 1,
+      "strokeStyle": "dashed",
+      "label": {
+        "text": "⑩"
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          -29.14002286447237,
+          311.0697440782426
+        ]
+      ],
+      "endArrowhead": "arrow",
+      "createdAt": "2026-02-26T15:45:03.625Z",
+      "updatedAt": "2026-02-26T15:45:03.625Z",
+      "version": 1,
+      "startBinding": {
+        "elementId": "rw-state",
+        "focus": 0,
+        "gap": 8
+      },
+      "endBinding": {
+        "elementId": "pg",
+        "focus": 0,
+        "gap": 8
+      }
+    },
+    {
+      "id": "a11",
+      "type": "arrow",
+      "x": 315.69458041811055,
+      "y": 522.4610781250547,
+      "width": 80,
+      "height": 1,
+      "strokeColor": "#e8590c",
+      "strokeWidth": 2,
+      "strokeStyle": "dashed",
+      "label": {
+        "text": "⑪"
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          318.13820234785845,
+          -156.9221562501093
+        ]
+      ],
+      "endArrowhead": "arrow",
+      "createdAt": "2026-02-26T15:45:03.625Z",
+      "updatedAt": "2026-02-26T15:45:03.625Z",
+      "version": 1,
+      "startBinding": {
+        "elementId": "rw-budget",
+        "focus": 0,
+        "gap": 8
+      },
+      "endBinding": {
+        "elementId": "redis-wh",
+        "focus": 0,
+        "gap": 8
+      }
+    },
+    {
+      "id": "a12b",
+      "type": "arrow",
+      "x": 685.5324482112533,
+      "y": 369.6339869002604,
+      "width": 1,
+      "height": 65,
+      "strokeColor": "#2f9e44",
+      "strokeWidth": 2,
+      "label": {
+        "text": "⑫"
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          18.090416928992113,
+          57.73202619947915
+        ]
+      ],
+      "endArrowhead": "arrow",
+      "createdAt": "2026-02-26T15:45:03.625Z",
+      "updatedAt": "2026-02-26T15:45:03.625Z",
+      "version": 1,
+      "startBinding": {
+        "elementId": "redis-wh",
+        "focus": 0,
+        "gap": 8
+      },
+      "endBinding": {
+        "elementId": "wh-worker",
+        "focus": 0,
+        "gap": 8
+      }
+    },
+    {
+      "id": "a12a",
+      "type": "arrow",
+      "x": 917.9490507725565,
+      "y": 506.75320042785444,
+      "width": 20,
+      "height": 1,
+      "strokeColor": "#2f9e44",
+      "strokeWidth": 2,
+      "label": {
+        "text": "⑬"
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          4.101898454887078,
+          -0.4651637423067996
+        ]
+      ],
+      "endArrowhead": "arrow",
+      "createdAt": "2026-02-26T15:45:03.625Z",
+      "updatedAt": "2026-02-26T15:45:03.625Z",
+      "version": 1,
+      "startBinding": {
+        "elementId": "wh-worker",
+        "focus": 0,
+        "gap": 8
+      },
+      "endBinding": {
+        "elementId": "wh-target",
+        "focus": 0,
+        "gap": 8
+      }
+    },
+    {
+      "id": "a13",
+      "type": "arrow",
+      "x": 652,
+      "y": 915,
+      "width": 1,
+      "height": 1,
+      "strokeColor": "#1e1e1e",
+      "strokeWidth": 2,
+      "label": {
+        "text": "⑭"
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          -4,
+          0
+        ]
+      ],
+      "endArrowhead": "arrow",
+      "createdAt": "2026-02-26T15:45:03.625Z",
+      "updatedAt": "2026-02-26T15:45:03.625Z",
+      "version": 1,
+      "startBinding": {
+        "elementId": "ingest",
+        "focus": 0,
+        "gap": 8
+      },
+      "endBinding": {
+        "elementId": "pg",
+        "focus": 0,
+        "gap": 8
+      }
+    },
+    {
+      "id": "flow-ref",
+      "type": "rectangle",
+      "x": 1060,
+      "y": 430,
+      "width": 265,
+      "height": 640,
+      "backgroundColor": "#ffffff",
+      "strokeColor": "#1e1e1e",
+      "strokeWidth": 1,
+      "roughness": 1,
+      "createdAt": "2026-02-26T15:45:19.851Z",
+      "updatedAt": "2026-02-26T15:45:19.851Z",
+      "version": 1
+    },
+    {
+      "id": "flow-ref-title",
+      "type": "text",
+      "x": 1075,
+      "y": 440,
+      "strokeColor": "#1e1e1e",
+      "text": "Flow Reference",
+      "fontSize": 14,
+      "createdAt": "2026-02-26T15:45:19.851Z",
+      "updatedAt": "2026-02-26T15:45:19.851Z",
+      "version": 1
+    },
+    {
+      "id": "flow-ref-body",
+      "type": "text",
+      "x": 1070,
+      "y": 465,
+      "strokeColor": "#1e1e1e",
+      "text": "①  Browser → Next.js\n②  Next.js BFF → FastAPI /v1/*\n③  API: enqueue → run_jobs\n④  API: events via run_events\n⑤  FastAPI → Browser (SSE)\n⑥  run_jobs → Run Worker\n⑦  Run Worker → Tool Layer\n⑧  Tool Layer → PostgreSQL\n⑨  Run Worker → LLM Gateway\n⑩  Run Worker → PostgreSQL\n         (msgs / runs / audit)\n⑪  Run Worker → webhook_jobs\n⑫  webhook_jobs → Wh. Worker\n⑬  Wh. Worker → Ext. Targets\n⑭  Ingestion Worker → pgvector",
+      "fontSize": 11,
+      "createdAt": "2026-02-26T15:45:19.851Z",
+      "updatedAt": "2026-02-26T15:45:19.851Z",
+      "version": 1
+    },
+    {
+      "id": "fastapi",
+      "type": "rectangle",
+      "x": 40,
+      "y": 240,
+      "width": 460,
+      "height": 160,
+      "backgroundColor": "#eebefa",
+      "strokeColor": "#9c36b5",
+      "strokeWidth": 2,
+      "text": "",
+      "fontSize": 16,
+      "createdAt": "2026-02-26T15:46:40.031Z",
+      "updatedAt": "2026-02-26T15:46:40.031Z",
+      "version": 1
+    },
+    {
+      "id": "fastapi-label",
+      "type": "text",
+      "x": 55,
+      "y": 247,
+      "strokeColor": "#9c36b5",
+      "text": "FastAPI API Service",
+      "fontSize": 14,
+      "createdAt": "2026-02-26T15:46:40.031Z",
+      "updatedAt": "2026-02-26T15:46:40.031Z",
+      "version": 1
+    },
+    {
+      "id": "api-auth",
+      "type": "rectangle",
+      "x": 60,
+      "y": 270,
+      "width": 200,
+      "height": 38,
+      "backgroundColor": "#ffffff",
+      "strokeColor": "#9c36b5",
+      "strokeWidth": 1,
+      "label": {
+        "text": "AuthN/AuthZ — API key + OIDC + RBAC"
+      },
+      "fontSize": 11,
+      "createdAt": "2026-02-26T15:47:40.698Z",
+      "updatedAt": "2026-02-26T15:47:40.698Z",
+      "version": 1
+    },
+    {
+      "id": "api-rate",
+      "type": "rectangle",
+      "x": 280,
+      "y": 270,
+      "width": 200,
+      "height": 38,
+      "backgroundColor": "#ffffff",
+      "strokeColor": "#9c36b5",
+      "strokeWidth": 1,
+      "label": {
+        "text": "Rate limit + Queue depth guard"
+      },
+      "fontSize": 11,
+      "createdAt": "2026-02-26T15:47:40.698Z",
+      "updatedAt": "2026-02-26T15:47:40.698Z",
+      "version": 1
+    },
+    {
+      "id": "api-idemp",
+      "type": "rectangle",
+      "x": 60,
+      "y": 326,
+      "width": 200,
+      "height": 38,
+      "backgroundColor": "#ffffff",
+      "strokeColor": "#9c36b5",
+      "strokeWidth": 1,
+      "label": {
+        "text": "Idempotency + Run creation"
+      },
+      "fontSize": 11,
+      "createdAt": "2026-02-26T15:47:40.698Z",
+      "updatedAt": "2026-02-26T15:47:40.698Z",
+      "version": 1
+    },
+    {
+      "id": "api-sse",
+      "type": "rectangle",
+      "x": 280,
+      "y": 326,
+      "width": 200,
+      "height": 38,
+      "backgroundColor": "#ffffff",
+      "strokeColor": "#9c36b5",
+      "strokeWidth": 1,
+      "label": {
+        "text": "SSE Gateway — events + replay"
+      },
+      "fontSize": 11,
+      "createdAt": "2026-02-26T15:47:40.698Z",
+      "updatedAt": "2026-02-26T15:47:40.698Z",
+      "version": 1
+    },
+    {
+      "id": "pill-client",
+      "type": "rectangle",
+      "x": 20,
+      "y": 30,
+      "width": 170,
+      "height": 24,
+      "backgroundColor": "#1971c2",
+      "strokeColor": "#1971c2",
+      "strokeWidth": 0,
+      "roughness": 0,
+      "createdAt": "2026-02-26T16:47:59.135Z",
+      "updatedAt": "2026-02-26T16:47:59.135Z",
+      "version": 1
+    },
+    {
+      "id": "lbl-client",
+      "type": "text",
+      "x": 28,
+      "y": 34,
+      "strokeColor": "#ffffff",
+      "text": "CLIENT LAYER",
+      "fontSize": 13,
+      "createdAt": "2026-02-26T16:47:59.135Z",
+      "updatedAt": "2026-02-26T16:47:59.135Z",
+      "version": 1
+    },
+    {
+      "id": "pill-api",
+      "type": "rectangle",
+      "x": 20,
+      "y": 225,
+      "width": 120,
+      "height": 24,
+      "backgroundColor": "#9c36b5",
+      "strokeColor": "#9c36b5",
+      "strokeWidth": 0,
+      "roughness": 0,
+      "createdAt": "2026-02-26T16:47:59.135Z",
+      "updatedAt": "2026-02-26T16:47:59.135Z",
+      "version": 1
+    },
+    {
+      "id": "lbl-api",
+      "type": "text",
+      "x": 28,
+      "y": 229,
+      "strokeColor": "#ffffff",
+      "text": "API LAYER",
+      "fontSize": 13,
+      "createdAt": "2026-02-26T16:47:59.135Z",
+      "updatedAt": "2026-02-26T16:47:59.135Z",
+      "version": 1
+    },
+    {
+      "id": "pill-async",
+      "type": "rectangle",
+      "x": 20,
+      "y": 420,
+      "width": 260,
+      "height": 24,
+      "backgroundColor": "#2f9e44",
+      "strokeColor": "#2f9e44",
+      "strokeWidth": 0,
+      "roughness": 0,
+      "createdAt": "2026-02-26T16:47:59.135Z",
+      "updatedAt": "2026-02-26T16:47:59.135Z",
+      "version": 1
+    },
+    {
+      "id": "lbl-async",
+      "type": "text",
+      "x": 28,
+      "y": 424,
+      "strokeColor": "#ffffff",
+      "text": "ASYNC PROCESSING LAYER",
+      "fontSize": 13,
+      "createdAt": "2026-02-26T16:47:59.135Z",
+      "updatedAt": "2026-02-26T16:47:59.135Z",
+      "version": 1
+    },
+    {
+      "id": "pill-intel",
+      "type": "rectangle",
+      "x": 20,
+      "y": 645,
+      "width": 210,
+      "height": 24,
+      "backgroundColor": "#e03131",
+      "strokeColor": "#e03131",
+      "strokeWidth": 0,
+      "roughness": 0,
+      "createdAt": "2026-02-26T16:47:59.135Z",
+      "updatedAt": "2026-02-26T16:47:59.135Z",
+      "version": 1
+    },
+    {
+      "id": "lbl-intel",
+      "type": "text",
+      "x": 28,
+      "y": 649,
+      "strokeColor": "#ffffff",
+      "text": "INTELLIGENCE LAYER",
+      "fontSize": 13,
+      "createdAt": "2026-02-26T16:47:59.135Z",
+      "updatedAt": "2026-02-26T16:47:59.135Z",
+      "version": 1
+    },
+    {
+      "id": "pill-data",
+      "type": "rectangle",
+      "x": 20,
+      "y": 820,
+      "width": 135,
+      "height": 24,
+      "backgroundColor": "#0c8599",
+      "strokeColor": "#0c8599",
+      "strokeWidth": 0,
+      "roughness": 0,
+      "createdAt": "2026-02-26T16:47:59.136Z",
+      "updatedAt": "2026-02-26T16:47:59.136Z",
+      "version": 1
+    },
+    {
+      "id": "lbl-data",
+      "type": "text",
+      "x": 28,
+      "y": 824,
+      "strokeColor": "#ffffff",
+      "text": "DATA LAYER",
+      "fontSize": 13,
+      "createdAt": "2026-02-26T16:47:59.136Z",
+      "updatedAt": "2026-02-26T16:47:59.136Z",
+      "version": 1
+    },
+    {
+      "id": "pill-obs",
+      "type": "rectangle",
+      "x": 20,
+      "y": 1015,
+      "width": 220,
+      "height": 24,
+      "backgroundColor": "#868e96",
+      "strokeColor": "#868e96",
+      "strokeWidth": 0,
+      "roughness": 0,
+      "createdAt": "2026-02-26T16:47:59.136Z",
+      "updatedAt": "2026-02-26T16:47:59.136Z",
+      "version": 1
+    },
+    {
+      "id": "lbl-obs",
+      "type": "text",
+      "x": 28,
+      "y": 1019,
+      "strokeColor": "#ffffff",
+      "text": "OBSERVABILITY LAYER",
+      "fontSize": 13,
+      "createdAt": "2026-02-26T16:47:59.136Z",
+      "updatedAt": "2026-02-26T16:47:59.136Z",
+      "version": 1
+    },
+    {
+      "id": "run-worker",
+      "type": "rectangle",
+      "x": 40,
+      "y": 435,
+      "width": 460,
+      "height": 185,
+      "backgroundColor": "#ffffff",
+      "strokeColor": "#2f9e44",
+      "strokeWidth": 2,
+      "text": "",
+      "createdAt": "2026-02-26T16:57:21.094Z",
+      "updatedAt": "2026-02-26T16:57:21.094Z",
+      "version": 1
+    },
+    {
+      "id": "wh-worker",
+      "type": "rectangle",
+      "x": 560,
+      "y": 435,
+      "width": 350,
+      "height": 185,
+      "backgroundColor": "#ffffff",
+      "strokeColor": "#2f9e44",
+      "strokeWidth": 2,
+      "text": "",
+      "createdAt": "2026-02-26T16:57:21.094Z",
+      "updatedAt": "2026-02-26T16:57:21.094Z",
+      "version": 1
+    },
+    {
+      "id": "rw-title",
+      "type": "text",
+      "x": 55,
+      "y": 440,
+      "strokeColor": "#2f9e44",
+      "text": "Run Worker",
+      "fontSize": 14,
+      "createdAt": "2026-02-26T16:57:21.094Z",
+      "updatedAt": "2026-02-26T16:57:21.094Z",
+      "version": 1
+    },
+    {
+      "id": "wh-title",
+      "type": "text",
+      "x": 575,
+      "y": 440,
+      "strokeColor": "#2f9e44",
+      "text": "Webhook Worker",
+      "fontSize": 14,
+      "createdAt": "2026-02-26T16:57:21.094Z",
+      "updatedAt": "2026-02-26T16:57:21.094Z",
+      "version": 1
+    },
+    {
+      "id": "rw-adk",
+      "type": "rectangle",
+      "x": 60,
+      "y": 468,
+      "width": 200,
+      "height": 40,
+      "backgroundColor": "#e9ecef",
+      "strokeColor": "#2f9e44",
+      "strokeWidth": 1,
+      "label": {
+        "text": "ADK Runner\n+ Supervisor Agent"
+      },
+      "fontSize": 11,
+      "createdAt": "2026-02-26T16:57:21.094Z",
+      "updatedAt": "2026-02-26T16:57:21.094Z",
+      "version": 1
+    },
+    {
+      "id": "rw-state",
+      "type": "rectangle",
+      "x": 280,
+      "y": 468,
+      "width": 210,
+      "height": 40,
+      "backgroundColor": "#e9ecef",
+      "strokeColor": "#2f9e44",
+      "strokeWidth": 1,
+      "label": {
+        "text": "Run State Machine\nqueued → running → done"
+      },
+      "fontSize": 11,
+      "createdAt": "2026-02-26T16:57:21.094Z",
+      "updatedAt": "2026-02-26T16:57:21.094Z",
+      "version": 1
+    },
+    {
+      "id": "rw-budget",
+      "type": "rectangle",
+      "x": 60,
+      "y": 526,
+      "width": 420,
+      "height": 38,
+      "backgroundColor": "#e9ecef",
+      "strokeColor": "#2f9e44",
+      "strokeWidth": 1,
+      "label": {
+        "text": "Budget Guard — soft/hard token + cost caps per run"
+      },
+      "fontSize": 11,
+      "createdAt": "2026-02-26T16:57:21.094Z",
+      "updatedAt": "2026-02-26T16:57:21.094Z",
+      "version": 1
+    },
+    {
+      "id": "wh-retry",
+      "type": "rectangle",
+      "x": 580,
+      "y": 470,
+      "width": 310,
+      "height": 38,
+      "backgroundColor": "#e9ecef",
+      "strokeColor": "#2f9e44",
+      "strokeWidth": 1,
+      "label": {
+        "text": "Delivery retries + exponential backoff"
+      },
+      "fontSize": 11,
+      "createdAt": "2026-02-26T16:57:21.094Z",
+      "updatedAt": "2026-02-26T16:57:21.094Z",
+      "version": 1
+    },
+    {
+      "id": "wh-dl",
+      "type": "rectangle",
+      "x": 580,
+      "y": 526,
+      "width": 310,
+      "height": 38,
+      "backgroundColor": "#e9ecef",
+      "strokeColor": "#2f9e44",
+      "strokeWidth": 1,
+      "label": {
+        "text": "Dead-letter stream on permanent failure"
+      },
+      "fontSize": 11,
+      "createdAt": "2026-02-26T16:57:21.094Z",
+      "updatedAt": "2026-02-26T16:57:21.094Z",
+      "version": 1
+    },
+    {
+      "id": "redis",
+      "type": "rectangle",
+      "x": 560,
+      "y": 240,
+      "width": 460,
+      "height": 160,
+      "backgroundColor": "#ffd8a8",
+      "strokeColor": "#e8590c",
+      "strokeWidth": 2,
+      "text": "",
+      "createdAt": "2026-02-26T17:01:01.011Z",
+      "updatedAt": "2026-02-26T17:01:01.011Z",
+      "version": 1
+    },
+    {
+      "id": "tool-layer",
+      "type": "rectangle",
+      "x": 40,
+      "y": 660,
+      "width": 460,
+      "height": 130,
+      "backgroundColor": "#ffffff",
+      "strokeColor": "#1e1e1e",
+      "strokeWidth": 2,
+      "text": "",
+      "createdAt": "2026-02-26T17:01:01.011Z",
+      "updatedAt": "2026-02-26T17:01:01.011Z",
+      "version": 1
+    },
+    {
+      "id": "llm-gw",
+      "type": "rectangle",
+      "x": 560,
+      "y": 660,
+      "width": 460,
+      "height": 130,
+      "backgroundColor": "#ffc9c9",
+      "strokeColor": "#e03131",
+      "strokeWidth": 2,
+      "text": "",
+      "createdAt": "2026-02-26T17:01:01.011Z",
+      "updatedAt": "2026-02-26T17:01:01.011Z",
+      "version": 1
+    },
+    {
+      "id": "pg",
+      "type": "rectangle",
+      "x": 40,
+      "y": 835,
+      "width": 600,
+      "height": 160,
+      "backgroundColor": "#99e9f2",
+      "strokeColor": "#0c8599",
+      "strokeWidth": 2,
+      "text": "",
+      "createdAt": "2026-02-26T17:01:01.011Z",
+      "updatedAt": "2026-02-26T17:01:01.011Z",
+      "version": 1
+    },
+    {
+      "id": "redis-title",
+      "type": "text",
+      "x": 575,
+      "y": 247,
+      "strokeColor": "#e8590c",
+      "text": "Redis Streams",
+      "fontSize": 14,
+      "createdAt": "2026-02-26T17:01:01.011Z",
+      "updatedAt": "2026-02-26T17:01:01.011Z",
+      "version": 1
+    },
+    {
+      "id": "tool-title",
+      "type": "text",
+      "x": 55,
+      "y": 667,
+      "strokeColor": "#1e1e1e",
+      "text": "Tool Layer",
+      "fontSize": 14,
+      "createdAt": "2026-02-26T17:01:01.011Z",
+      "updatedAt": "2026-02-26T17:01:01.011Z",
+      "version": 1
+    },
+    {
+      "id": "llm-title",
+      "type": "text",
+      "x": 575,
+      "y": 667,
+      "strokeColor": "#e03131",
+      "text": "LLM Gateway (LiteLLM) — Per-agent model routing",
+      "fontSize": 13,
+      "createdAt": "2026-02-26T17:01:01.011Z",
+      "updatedAt": "2026-02-26T17:01:01.011Z",
+      "version": 1
+    },
+    {
+      "id": "pg-title",
+      "type": "text",
+      "x": 55,
+      "y": 842,
+      "strokeColor": "#0c8599",
+      "text": "PostgreSQL + pgvector",
+      "fontSize": 14,
+      "createdAt": "2026-02-26T17:01:01.011Z",
+      "updatedAt": "2026-02-26T17:01:01.011Z",
+      "version": 1
+    },
+    {
+      "id": "redis-jobs",
+      "type": "rectangle",
+      "x": 580,
+      "y": 272,
+      "width": 195,
+      "height": 36,
+      "backgroundColor": "#ffffff",
+      "strokeColor": "#e8590c",
+      "strokeWidth": 1,
+      "label": {
+        "text": "run_jobs"
+      },
+      "fontSize": 13,
+      "createdAt": "2026-02-26T17:01:01.011Z",
+      "updatedAt": "2026-02-26T17:01:01.011Z",
+      "version": 1
+    },
+    {
+      "id": "redis-events",
+      "type": "rectangle",
+      "x": 795,
+      "y": 272,
+      "width": 200,
+      "height": 36,
+      "backgroundColor": "#ffffff",
+      "strokeColor": "#e8590c",
+      "strokeWidth": 1,
+      "label": {
+        "text": "run_events"
+      },
+      "fontSize": 13,
+      "createdAt": "2026-02-26T17:01:01.011Z",
+      "updatedAt": "2026-02-26T17:01:01.011Z",
+      "version": 1
+    },
+    {
+      "id": "redis-wh",
+      "type": "rectangle",
+      "x": 580,
+      "y": 326,
+      "width": 195,
+      "height": 36,
+      "backgroundColor": "#ffffff",
+      "strokeColor": "#e8590c",
+      "strokeWidth": 1,
+      "label": {
+        "text": "webhook_jobs"
+      },
+      "fontSize": 13,
+      "createdAt": "2026-02-26T17:01:01.011Z",
+      "updatedAt": "2026-02-26T17:01:01.011Z",
+      "version": 1
+    },
+    {
+      "id": "redis-dl",
+      "type": "rectangle",
+      "x": 795,
+      "y": 326,
+      "width": 200,
+      "height": 36,
+      "backgroundColor": "#ffffff",
+      "strokeColor": "#e8590c",
+      "strokeWidth": 1,
+      "label": {
+        "text": "dead_letter"
+      },
+      "fontSize": 13,
+      "createdAt": "2026-02-26T17:01:01.011Z",
+      "updatedAt": "2026-02-26T17:01:01.011Z",
+      "version": 1
+    },
+    {
+      "id": "tool-sql",
+      "type": "rectangle",
+      "x": 60,
+      "y": 693,
+      "width": 135,
+      "height": 40,
+      "backgroundColor": "#e9ecef",
+      "strokeColor": "#1e1e1e",
+      "strokeWidth": 1,
+      "label": {
+        "text": "SQL Tool\n(validated)"
+      },
+      "fontSize": 11,
+      "createdAt": "2026-02-26T17:01:01.011Z",
+      "updatedAt": "2026-02-26T17:01:01.011Z",
+      "version": 1
+    },
+    {
+      "id": "tool-rag",
+      "type": "rectangle",
+      "x": 215,
+      "y": 693,
+      "width": 135,
+      "height": 40,
+      "backgroundColor": "#e9ecef",
+      "strokeColor": "#1e1e1e",
+      "strokeWidth": 1,
+      "label": {
+        "text": "Agentic RAG\nPipeline"
+      },
+      "fontSize": 11,
+      "createdAt": "2026-02-26T17:01:01.011Z",
+      "updatedAt": "2026-02-26T17:01:01.011Z",
+      "version": 1
+    },
+    {
+      "id": "tool-web",
+      "type": "rectangle",
+      "x": 370,
+      "y": 693,
+      "width": 110,
+      "height": 40,
+      "backgroundColor": "#e9ecef",
+      "strokeColor": "#1e1e1e",
+      "strokeWidth": 1,
+      "label": {
+        "text": "Web Search\nTool"
+      },
+      "fontSize": 11,
+      "createdAt": "2026-02-26T17:01:01.011Z",
+      "updatedAt": "2026-02-26T17:01:01.011Z",
+      "version": 1
+    },
+    {
+      "id": "llm-4o",
+      "type": "rectangle",
+      "x": 580,
+      "y": 718,
+      "width": 190,
+      "height": 32,
+      "backgroundColor": "#ffffff",
+      "strokeColor": "#e03131",
+      "strokeWidth": 1,
+      "label": {
+        "text": "gpt-4o (reasoning)"
+      },
+      "fontSize": 11,
+      "createdAt": "2026-02-26T17:01:01.011Z",
+      "updatedAt": "2026-02-26T17:01:01.011Z",
+      "version": 1
+    },
+    {
+      "id": "llm-mini",
+      "type": "rectangle",
+      "x": 790,
+      "y": 718,
+      "width": 210,
+      "height": 32,
+      "backgroundColor": "#ffffff",
+      "strokeColor": "#e03131",
+      "strokeWidth": 1,
+      "label": {
+        "text": "gpt-4o-mini (routing)"
+      },
+      "fontSize": 11,
+      "createdAt": "2026-02-26T17:01:01.011Z",
+      "updatedAt": "2026-02-26T17:01:01.011Z",
+      "version": 1
+    },
+    {
+      "id": "pg-core",
+      "type": "rectangle",
+      "x": 60,
+      "y": 870,
+      "width": 270,
+      "height": 38,
+      "backgroundColor": "#ffffff",
+      "strokeColor": "#0c8599",
+      "strokeWidth": 1,
+      "label": {
+        "text": "tenants · conversations · messages · runs"
+      },
+      "fontSize": 10,
+      "createdAt": "2026-02-26T17:01:01.011Z",
+      "updatedAt": "2026-02-26T17:01:01.011Z",
+      "version": 1
+    },
+    {
+      "id": "pg-gov",
+      "type": "rectangle",
+      "x": 350,
+      "y": 870,
+      "width": 270,
+      "height": 38,
+      "backgroundColor": "#ffffff",
+      "strokeColor": "#0c8599",
+      "strokeWidth": 1,
+      "label": {
+        "text": "prompt_versions · quotas · audit_logs · escalations"
+      },
+      "fontSize": 10,
+      "createdAt": "2026-02-26T17:01:01.011Z",
+      "updatedAt": "2026-02-26T17:01:01.011Z",
+      "version": 1
+    },
+    {
+      "id": "pg-vec",
+      "type": "rectangle",
+      "x": 60,
+      "y": 916,
+      "width": 560,
+      "height": 32,
+      "backgroundColor": "#ffffff",
+      "strokeColor": "#0c8599",
+      "strokeWidth": 1,
+      "label": {
+        "text": "t_docs · t_docs_chunks · embedding vectors (HNSW index)"
+      },
+      "fontSize": 10,
+      "createdAt": "2026-02-26T17:01:01.011Z",
+      "updatedAt": "2026-02-26T17:01:01.011Z",
+      "version": 1
+    }
+  ],
+  "appState": {
+    "viewBackgroundColor": "#ffffff",
+    "gridSize": null
+  }
+}
